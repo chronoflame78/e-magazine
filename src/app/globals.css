@@ -49,3 +49,20 @@ body {
   padding: 0.08em 0.1em 0 0;
   color: var(--color-accent);
 }
+
+/* Body images (media-library D12): as wide as the text column, caption underneath. */
+.article-body figure img {
+  width: 100%;
+  height: auto;
+  border-radius: 2px;
+}
+
+.article-body figcaption {
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+}
+
+/* The same photo in the admin editor: selectable as one block. */
+.article-body figure.editor-image.ProseMirror-selectednode {
+  outline: 3px solid var(--color-accent);
+}

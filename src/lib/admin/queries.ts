@@ -8,8 +8,6 @@ import {
   authorTranslations,
   authors,
   categories,
-  media,
-  mediaTranslations,
 } from "@/db/schema";
 import type { Locale } from "@/lib/locales";
 import type { Queryable } from "@/lib/queries/public";
@@ -96,16 +94,12 @@ export async function getArticleForEdit(db: Queryable, id: number): Promise<Arti
 
 /** Everything the article form needs for its pickers, labelled in Vietnamese where available. */
 export async function getArticleFormOptions(db: Queryable) {
-  const [cats, authorRows, tagRows, mediaRows] = await Promise.all([
+  const [cats, authorRows, tagRows] = await Promise.all([
     db.query.categories.findMany({ orderBy: [asc(categories.position), asc(categories.id)], with: { translations: true } }),
     db.select({ id: authors.id, name: authors.name }).from(authors).orderBy(asc(authors.name)),
     db.query.tags.findMany({ with: { translations: true } }),
-    db.query.media.findMany({ orderBy: [desc(media.createdAt)], with: { translations: true } }),
   ]);
-  const label = (rows: { locale: Locale; name?: string; alt?: string }[]) => {
-    const vi = rows.find((r) => r.locale === "vi") ?? rows[0];
-    return vi?.name ?? vi?.alt ?? "";
-  };
+  const label = (rows: { locale: Locale; name: string }[]) => (rows.find((r) => r.locale === "vi") ?? rows[0])?.name ?? "";
   const byId = new Map(cats.map((c) => [c.id, c]));
   return {
     categories: cats.map((c) => ({
@@ -114,7 +108,6 @@ export async function getArticleFormOptions(db: Queryable) {
     })) satisfies Option[],
     authors: authorRows.map((a) => ({ id: a.id, label: a.name })) satisfies Option[],
     tags: tagRows.map((t) => ({ id: t.id, label: label(t.translations) })).sort((a, b) => a.label.localeCompare(b.label, "vi")) satisfies Option[],
-    media: mediaRows.map((m) => ({ id: m.id, label: label(m.translations) || m.r2Key, r2Key: m.r2Key })),
   };
 }
 
@@ -161,14 +154,4 @@ export async function listAuthorsForAdmin(db: Queryable) {
   }));
 }
 
-export async function listMediaOptions(db: Queryable): Promise<Option[]> {
-  const rows = await db
-    .select({ id: media.id, r2Key: media.r2Key, alt: mediaTranslations.alt })
-    .from(media)
-    .leftJoin(mediaTranslations, eq(mediaTranslations.mediaId, media.id))
-    .orderBy(desc(media.createdAt));
-  const seen = new Map<number, Option>();
-  for (const r of rows) if (!seen.has(r.id)) seen.set(r.id, { id: r.id, label: r.alt ?? r.r2Key });
-  return [...seen.values()];
-}
 

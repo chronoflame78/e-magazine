@@ -1,6 +1,6 @@
 // Saving articles. Pure database logic (testable in a rolled-back transaction); the
 // Server Action wraps it with the auth check and cache revalidation.
-// Design: docs/features/admin/design.md (D9–D11)
+// Design: docs/features/admin/design.md (D9–D11); body images: media-library D6, D7
 import { and, eq, ne, sql } from "drizzle-orm";
 import {
   articleAuthors,
@@ -12,6 +12,7 @@ import {
 } from "@/db/schema";
 import type { Locale } from "@/lib/locales";
 import type { Queryable } from "@/lib/queries/public";
+import { renderBody, writeArticleMedia } from "./media";
 import type { ArticleInput, FieldErrors } from "./validate";
 
 /** Cache tags and public paths a write affects (content-model contract + revalidatePath). */
@@ -103,12 +104,14 @@ export async function saveArticle(db: Queryable, input: ArticleInput, editor: st
           .delete(articleSlugHistory)
           .where(and(eq(articleSlugHistory.locale, locale), eq(articleSlugHistory.slug, t.slug), eq(articleSlugHistory.articleId, articleId)));
 
+        // Rendered here, not in the form parser: image nodes need their photos' data (media-library D6).
+        const body = await renderBody(tx, t.bodyJson, locale);
         const values = {
           title: t.title,
           slug: t.slug,
           excerpt: t.excerpt,
           bodyJson: t.bodyJson,
-          bodyHtml: t.bodyHtml,
+          bodyHtml: body.html,
           credits: t.credits,
           seoTitle: t.seoTitle,
           seoDescription: t.seoDescription,
@@ -133,6 +136,7 @@ export async function saveArticle(db: Queryable, input: ArticleInput, editor: st
           }
           throw error;
         }
+        await writeArticleMedia(tx, articleId, locale, body.mediaIds);
       }
 
       // --- authors and tags (replaced; old and new both invalidated) -------

@@ -3,9 +3,10 @@
 // Login, category, tag and author forms, and the delete button. Each posts to a Server
 // Action through useActionState so errors come back with the entered values kept.
 import { useActionState } from "react";
-import type { FormState } from "@/app/admin/actions";
+import type { FormState, PickedMedia } from "@/app/admin/actions";
 import type { Option } from "@/lib/admin/queries";
 import { LOCALES, type Locale } from "@/lib/locales";
+import { MediaField, MediaLibraryProvider } from "./MediaPicker";
 import { buttonClass, dangerButtonClass, Field, FormError, inputClass } from "./ui";
 
 type Action = (state: FormState, form: FormData) => Promise<FormState>;
@@ -132,11 +133,12 @@ export function AuthorForm({
 }: {
   action: Action;
   author: { id: number | null; name: string; slug: string; avatarMediaId: number | null; bios: Partial<Record<Locale, string | null>> };
-  media: Option[];
+  media: PickedMedia[];
 }) {
   const [state, formAction, pending] = useActionState(action, undefined);
   const errors = state?.errors ?? {};
   return (
+    <MediaLibraryProvider initial={media}>
     <form action={formAction} className="space-y-6">
       {author.id && <input type="hidden" name="id" value={author.id} />}
       <FormError message={errors.form} />
@@ -147,16 +149,7 @@ export function AuthorForm({
         <Field label="Slug" name="slug" error={errors.slug} hint="Leave empty to make one from the name.">
           <input id="slug" name="slug" defaultValue={author.slug} className={`${inputClass} font-mono`} />
         </Field>
-        <Field label="Photo" name="avatarMediaId">
-          <select id="avatarMediaId" name="avatarMediaId" defaultValue={author.avatarMediaId ?? ""} className={inputClass}>
-            <option value="">None</option>
-            {media.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.label}
-              </option>
-            ))}
-          </select>
-        </Field>
+        <MediaField name="avatarMediaId" label="Photo" initialId={author.avatarMediaId} />
       </div>
       <div className="grid gap-6 md:grid-cols-2">
         {LOCALES.map((l) => (
@@ -167,6 +160,54 @@ export function AuthorForm({
       </div>
       <button type="submit" className={buttonClass} disabled={pending}>
         {pending ? "Saving…" : "Save author"}
+      </button>
+    </form>
+    </MediaLibraryProvider>
+  );
+}
+
+/** Alt text, captions and credit of a photo (media-library edit page). */
+export function MediaForm({
+  action,
+  media,
+}: {
+  action: Action;
+  media: { id: number; credit: string | null; translations: Partial<Record<Locale, { alt: string; caption: string | null }>> };
+}) {
+  const [state, formAction, pending] = useActionState(action, undefined);
+  const errors = state?.errors ?? {};
+  return (
+    <form action={formAction} className="space-y-6">
+      <input type="hidden" name="id" value={media.id} />
+      <FormError message={errors.form} />
+      {state?.saved && (
+        <p role="status" className="rounded border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800">
+          Saved. Pages showing this photo are updated.
+        </p>
+      )}
+      <div className="grid gap-6 md:grid-cols-2">
+        {LOCALES.map((l) => (
+          <fieldset key={l} className="space-y-3 rounded border border-rule p-4" lang={l}>
+            <legend className="px-1 text-sm font-semibold">{LANGUAGE[l]}</legend>
+            <Field
+              label={l === "vi" ? "Alt text" : "Alt text (optional)"}
+              name={`${l}.alt`}
+              error={errors[`${l}.alt`]}
+              hint={l === "vi" ? "What the photo shows, in one sentence." : "Leave empty to use the Vietnamese text."}
+            >
+              <input id={`${l}.alt`} name={`${l}.alt`} defaultValue={media.translations[l]?.alt ?? ""} className={inputClass} />
+            </Field>
+            <Field label="Caption (optional)" name={`${l}.caption`} error={errors[`${l}.caption`]}>
+              <textarea id={`${l}.caption`} name={`${l}.caption`} defaultValue={media.translations[l]?.caption ?? ""} rows={2} className={inputClass} />
+            </Field>
+          </fieldset>
+        ))}
+      </div>
+      <Field label="Photographer (optional)" name="credit" error={errors.credit}>
+        <input id="credit" name="credit" defaultValue={media.credit ?? ""} className={`${inputClass} max-w-md`} />
+      </Field>
+      <button type="submit" className={buttonClass} disabled={pending}>
+        {pending ? "Saving…" : "Save photo"}
       </button>
     </form>
   );

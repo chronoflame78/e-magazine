@@ -2,7 +2,8 @@ import { notFound } from "next/navigation";
 import { deleteAuthorAction, saveAuthorAction } from "@/app/admin/actions";
 import { AuthorForm, DeleteButton } from "@/components/admin/forms";
 import { getDb } from "@/db/client";
-import { listAuthorsForAdmin, listMediaOptions } from "@/lib/admin/queries";
+import { loadPickerMedia } from "@/lib/admin/picker";
+import { listAuthorsForAdmin } from "@/lib/admin/queries";
 import { requireAdminPage } from "@/lib/auth/guard";
 
 export const metadata = { title: "Edit author" };
@@ -11,7 +12,7 @@ export default async function EditAuthorPage({ params }: { params: Promise<{ id:
   await requireAdminPage();
   const id = Number((await params).id);
   const db = await getDb();
-  const [authors, media] = await Promise.all([listAuthorsForAdmin(db), listMediaOptions(db)]);
+  const [authors, media] = await Promise.all([listAuthorsForAdmin(db), loadPickerMedia(db)]);
   const author = authors.find((a) => a.id === id);
   if (!author) notFound();
   return (

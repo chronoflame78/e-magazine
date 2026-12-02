@@ -1,7 +1,7 @@
 // Metadata helpers. Design: docs/features/reading-pages/design.md (SEO)
 import type { Metadata } from "next";
 import { DEFAULT_LOCALE, type Locale } from "@/lib/locales";
-import { mediaUrl } from "@/lib/media";
+import { shareImage } from "@/lib/media";
 import { appEnv } from "@/lib/env";
 import type { Alternates, Image } from "@/lib/queries";
 
@@ -38,7 +38,8 @@ export function pageMetadata(options: {
   const xDefault = alternates[DEFAULT_LOCALE] ?? alternates[locale];
   if (xDefault) languages["x-default"] = absoluteUrl(xDefault);
 
-  const images = image ? [{ url: absoluteUrl(mediaUrl(image.r2Key)), width: image.width, height: image.height, alt: image.alt }] : undefined;
+  const share = image ? shareImage(image) : null;
+  const images = image && share ? [{ url: absoluteUrl(share.url), width: share.width, height: share.height, alt: image.alt }] : undefined;
 
   return {
     title,

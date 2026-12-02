@@ -3,7 +3,8 @@
 //   pnpm db:seed:prod --yes      production, only while SITE_INDEXING is "off"
 // Node 24 runs this TypeScript file natively.
 // Design: docs/features/content-model/design.md, docs/features/deployment/design.md (D8)
-import { existsSync, readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
@@ -56,12 +57,12 @@ function body(paragraphs: string[]) {
 
 await db.transaction(async (tx) => {
   await tx.execute(sql`
-    TRUNCATE article_tags, article_authors, article_slug_history, article_translations,
+    TRUNCATE article_media, article_tags, article_authors, article_slug_history, article_translations,
       articles, tag_translations, tags, author_translations, authors,
       category_translations, categories, media_translations, media
     RESTART IDENTITY CASCADE`);
 
-  // Media: placeholder SVGs served from public/dev-media/seed/ until R2 exists
+  // Media: placeholder SVGs, put into the media bucket below (media-library D11)
   const [hoiAn, pho, portrait] = await tx
     .insert(s.media)
     .values([
@@ -185,3 +186,22 @@ const counts = await db.execute<{ table: string; rows: number }>(sql`
   UNION ALL SELECT 'media', count(*)::int FROM media`);
 console.log("Seeded:", Object.fromEntries(counts.map((r) => [r.table, r.rows])));
 await client.end();
+
+// Placeholder images into the media bucket: the simulated local one (shared by pnpm dev and
+// pnpm preview), or production's. Photos uploaded earlier are left in the bucket.
+const SEED_MEDIA_DIR = "scripts/seed-media";
+for (const file of readdirSync(SEED_MEDIA_DIR)) {
+  const result = spawnSync(
+    process.execPath,
+    [
+      "node_modules/wrangler/bin/wrangler.js",
+      "r2", "object", "put", `e-magazine-media/seed/${file}`,
+      "--file", `${SEED_MEDIA_DIR}/${file}`,
+      "--content-type", "image/svg+xml",
+      targetProd ? "--remote" : "--local",
+    ],
+    { encoding: "utf8", shell: false },
+  );
+  if (result.status !== 0) throw new Error(`Uploading seed/${file} failed: ${result.stderr || result.error?.message}`);
+}
+console.log(`Seed images uploaded to the ${targetProd ? "production" : "local"} media bucket.`);

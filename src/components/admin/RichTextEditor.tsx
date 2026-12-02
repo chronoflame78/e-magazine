@@ -1,15 +1,48 @@
 "use client";
 
 // Tiptap editor (browser only). It offers exactly what the server renderer allows
-// (src/lib/richtext/render.ts): h2/h3, bold, italic, links, lists, quotes, rules.
+// (src/lib/richtext/render.ts): h2/h3, bold, italic, links, lists, quotes, rules, images.
 // The document is posted as JSON in a hidden input; the server builds the HTML.
-import { EditorContent, useEditor } from "@tiptap/react";
+import { EditorContent, Node, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { useState } from "react";
+import { MediaPickerDialog } from "./MediaPicker";
+
+/**
+ * A photo from the library (media-library D6). Only `mediaId` matters to the server, which
+ * renders the image, alt text and caption from the database; `src` and `alt` are for
+ * showing it here. Captions are edited on the photo's library page.
+ */
+const LibraryImage = Node.create({
+  name: "image",
+  group: "block",
+  atom: true,
+  draggable: true,
+  selectable: true,
+  addAttributes() {
+    return { mediaId: { default: null }, src: { default: null }, alt: { default: "" } };
+  },
+  parseHTML() {
+    return [
+      {
+        tag: "figure[data-media-id]",
+        getAttrs: (el) => ({
+          mediaId: Number((el as HTMLElement).dataset.mediaId) || null,
+          src: (el as HTMLElement).querySelector("img")?.getAttribute("src") ?? null,
+          alt: (el as HTMLElement).querySelector("img")?.getAttribute("alt") ?? "",
+        }),
+      },
+    ];
+  },
+  renderHTML({ node }) {
+    return ["figure", { "data-media-id": String(node.attrs.mediaId), class: "editor-image" }, ["img", { src: node.attrs.src, alt: node.attrs.alt }]];
+  },
+});
 
 type Props = { name: string; initial: unknown; label: string };
 
 export function RichTextEditor({ name, initial, label }: Props) {
+  const [picking, setPicking] = useState(false);
   const [json, setJson] = useState(() => JSON.stringify(initial ?? { type: "doc", content: [{ type: "paragraph" }] }));
   const editor = useEditor({
     immediatelyRender: false, // rendered on the server first; avoid hydration mismatch
@@ -22,6 +55,7 @@ export function RichTextEditor({ name, initial, label }: Props) {
         heading: { levels: [2, 3] },
         link: { openOnClick: false, autolink: true, defaultProtocol: "https", protocols: ["http", "https", "mailto"] },
       }),
+      LibraryImage,
     ],
     content: (initial as object) ?? undefined,
     editorProps: {
@@ -69,12 +103,22 @@ export function RichTextEditor({ name, initial, label }: Props) {
             {button("1. List", editor.isActive("orderedList"), () => editor.chain().focus().toggleOrderedList().run(), "Numbered list")}
             {button("Quote", editor.isActive("blockquote"), () => editor.chain().focus().toggleBlockquote().run(), "Quote")}
             {button("—", false, () => editor.chain().focus().setHorizontalRule().run(), "Divider")}
+            {button("Image", false, () => setPicking(true), "Insert a photo from the library")}
             {button("↶", false, () => editor.chain().focus().undo().run(), "Undo")}
             {button("↷", false, () => editor.chain().focus().redo().run(), "Redo")}
           </>
         )}
       </div>
       <EditorContent editor={editor} />
+      <MediaPickerDialog
+        open={picking}
+        title="Insert a photo"
+        onClose={() => setPicking(false)}
+        onPick={(m) => {
+          setPicking(false);
+          editor?.chain().focus().insertContent({ type: "image", attrs: { mediaId: m.id, src: m.preview, alt: m.alt } }).run();
+        }}
+      />
     </div>
   );
 }

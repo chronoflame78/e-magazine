@@ -8,7 +8,8 @@ language switcher.
 Built to run on the **Cloudflare Workers Free plan**.
 
 > **Status:** live on Cloudflare Workers with sample data (hidden from search engines):
-> reading pages in both languages and the admin at `/admin`. Image upload is next.
+> reading pages in both languages and the admin at `/admin`. The media library (photo
+> upload) works locally and is about to be deployed.
 
 ## Features (planned)
 
@@ -27,7 +28,8 @@ Built to run on the **Cloudflare Workers Free plan**.
 - Drafts and publishing
 - Draft preview; archive instead of delete
 - Categories, authors, tags
-- Image upload to Cloudflare R2 (next: media library)
+- Media library: photos resized in the browser, stored in Cloudflare R2, used as hero
+  images, author portraits and images inside articles
 
 **Not planned for now:** print-issue archive, comments, newsletter, paywall, ads.
 
@@ -41,7 +43,7 @@ Built to run on the **Cloudflare Workers Free plan**.
 | DB access | **Drizzle ORM** + postgres.js, through **Cloudflare Hyperdrive** | Light on CPU and startup time; Hyperdrive pools connections |
 | Admin login | One account (username + password hash as Worker secrets), signed cookie | Single editor; nothing to manage |
 | Editor | **Tiptap** (in the browser) | Browser code doesn't count toward the Worker size limit |
-| Media | **Cloudflare R2** + **Cloudflare Images** | No egress fees; resizing without `sharp` |
+| Media | **Cloudflare R2**, resized in the editor's browser | No egress fees, no server CPU, no image service |
 | i18n | Plain dictionaries + per-locale content rows | A few dozen UI strings don't need a library |
 | Styling | Tailwind CSS 4 | |
 | Search | Postgres full-text + `unaccent` | No extra service |
@@ -130,7 +132,7 @@ Cloudflare resources to create when we first deploy:
 - **Neon** Postgres (Singapore) behind **Hyperdrive** `e-magazine-db` (query caching off)
 - **R2** bucket `e-magazine-cache` (page cache), **D1** `e-magazine-tags` (cache tags),
   Durable Object `DOQueueHandler` (time-based refresh)
-- Later: R2 bucket for media
+- **R2** bucket `e-magazine-media` (uploaded photos)
 
 ## Project docs
 

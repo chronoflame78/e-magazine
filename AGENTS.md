@@ -14,7 +14,8 @@ language.
 **Status:** live at https://e-magazine.gaovanthet555.workers.dev with sample data,
 hidden from search engines (`docs/features/deployment/design.md`). Reading pages and
 content model are done. The admin (`docs/features/admin/design.md`) is deployed at
-`/admin`; image upload (media library) is next.
+`/admin`. The media library (`docs/features/media-library/design.md`) works locally and
+is not deployed yet.
 
 ## Hard constraint: Cloudflare Workers **Free** plan
 
@@ -54,7 +55,7 @@ The project must run on the Workers Free plan. Every decision answers to these l
 | Admin auth | One account: `ADMIN_USERNAME` var + `ADMIN_PASSWORD_HASH` (PBKDF2) and `SESSION_SECRET` Worker secrets; signed session cookie |
 | Rich-text editor | Tiptap, client-side only, in the admin |
 | Article bodies | Sanitized HTML, produced once at save time, stored per locale |
-| Media | Cloudflare R2 (browser uploads straight to R2 via signed URL) + Cloudflare Images resizing |
+| Media | Cloudflare R2 bucket `e-magazine-media`: the browser resizes to 480/960/1600/2400 px WebP, uploads each size through the Worker (`PUT /admin/media/upload/...`); served by the Worker at `/media/...` with `srcset` |
 | i18n | Plain dictionaries (`src/messages/{vi,en}.json` + `src/lib/i18n.ts`) for UI strings; per-locale rows in the database for content |
 | Styling | Tailwind CSS 4 |
 | Search | PostgreSQL full-text search with `unaccent` |
@@ -69,6 +70,7 @@ src/
     [locale]/          public site: home, article (`[slug]`), category, author, tag
     sitemap.ts, robots.ts
     api/health/        liveness check (app + database)
+    media/[...path]/   public images from R2 (immutable caching)
     admin/             admin (own root layout, never cached): login, articles, categories, authors, tags, preview
       actions.ts       all Server Actions; each calls requireAdminAction() first
   components/          page building blocks; LanguageSwitcher is the only client component
@@ -185,6 +187,12 @@ only in `pnpm preview`.
   tag write lands ~0.3 s after the response, so tests poll briefly.
 - Drafts and unpublished articles are never readable by public routes; the preview is
   admin-only and uncached.
+- Route handlers that write (the media upload route) check the session **and** the
+  `Origin` with `adminSessionForRoute()`: they get no built-in Origin check.
+- Uploaded bytes are checked by `sniffImage()` (real WebP/JPEG, width as claimed) before
+  they reach R2; objects are never overwritten. No SVG upload. Body images are rendered from
+  the media row by id only (`image` node in the renderer); `article_media` records usage
+  and blocks deleting a photo in use.
 
 ### Runtime constraints (Workers)
 - No native Node modules (`sharp`, `canvas`, native `bcrypt`). Check before adding a dependency.

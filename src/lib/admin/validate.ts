@@ -183,3 +183,32 @@ export function parseAuthorForm(form: FormData): Validated<AuthorInput> {
   if (Object.keys(errors).length > 0) return { ok: false, errors };
   return { ok: true, value: { id: id(form, "id"), name, slug, avatarMediaId: id(form, "avatarMediaId"), bios } };
 }
+
+// ---------------------------------------------------------------------------
+// Media (docs/features/media-library/design.md)
+// ---------------------------------------------------------------------------
+
+export type MediaInput = {
+  credit: string | null;
+  /** Vietnamese is required (Q2); English is optional and falls back to Vietnamese. */
+  translations: Partial<Record<Locale, { alt: string; caption: string | null }>>;
+};
+
+/** Fields: "credit", and per language "<locale>.alt", "<locale>.caption". */
+export function parseMediaForm(form: FormData): Validated<MediaInput> {
+  const errors: FieldErrors = {};
+  const translations: MediaInput["translations"] = {};
+  for (const locale of LOCALES) {
+    const alt = text(form, `${locale}.alt`);
+    const caption = optional(form, `${locale}.caption`);
+    maxLength(alt, 300, `${locale}.alt`, errors);
+    maxLength(caption, 500, `${locale}.caption`, errors);
+    if (alt) translations[locale] = { alt, caption };
+    else if (locale === "vi") errors["vi.alt"] = "Describe the photo in Vietnamese (for screen readers and search engines).";
+    else if (caption) errors[`${locale}.alt`] = "Add English alt text to add an English caption.";
+  }
+  const credit = optional(form, "credit");
+  maxLength(credit, 200, "credit", errors);
+  if (Object.keys(errors).length > 0) return { ok: false, errors };
+  return { ok: true, value: { credit, translations } };
+}

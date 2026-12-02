@@ -58,7 +58,8 @@ test("write a draft, preview it, publish it, and see it on the site immediately"
   await signIn(page);
   await page.getByRole("link", { name: "New article" }).click();
   await page.getByLabel("Category").selectOption({ label: "Du lịch" });
-  await page.getByLabel("Hero image").selectOption({ index: 1 });
+  await page.getByRole("button", { name: "Choose…" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Đèn lồng phố cổ Hội An về đêm" }).click();
   await page.getByLabel("Title", { exact: true }).fill(TITLE);
   await page.getByLabel("Slug (URL)").fill(slug);
   await page.getByLabel("Excerpt").fill("Một bài viết do kiểm thử tạo.");

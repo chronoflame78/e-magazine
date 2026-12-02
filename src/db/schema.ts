@@ -54,6 +54,8 @@ export const media = pgTable("media", {
   height: integer("height").notNull(),
   sizeBytes: integer("size_bytes").notNull(),
   credit: text("credit"), // photographer; not translated
+  // Stored sizes (media-library D1): objects at "<r2_key>/<width>". Empty = one object at r2_key.
+  variantWidths: integer("variant_widths").array().notNull().default(sql`'{}'::integer[]`),
   createdAt: createdAt(),
   createdBy: text("created_by"),
 });
@@ -268,6 +270,24 @@ export const articleTags = pgTable(
   (t) => [
     primaryKey({ columns: [t.articleId, t.tagId] }),
     index("article_tags_tag_idx").on(t.tagId),
+  ],
+);
+
+/** Images inside article bodies, per language; blocks deleting a photo in use (media-library D7). */
+export const articleMedia = pgTable(
+  "article_media",
+  {
+    articleId: integer("article_id")
+      .notNull()
+      .references(() => articles.id, { onDelete: "cascade" }),
+    locale: localeEnum("locale").notNull(),
+    mediaId: integer("media_id")
+      .notNull()
+      .references(() => media.id, { onDelete: "restrict" }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.articleId, t.locale, t.mediaId] }),
+    index("article_media_media_idx").on(t.mediaId),
   ],
 );
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MAX_DEPTH, renderRichText, RichTextError, safeHref } from "./render";
+import { MAX_DEPTH, renderRichText, RichTextError, safeHref, collectImageIds } from "./render";
 
 const doc = (...content: unknown[]) => ({ type: "doc", content });
 const p = (...content: unknown[]) => ({ type: "paragraph", content });
@@ -86,4 +86,61 @@ describe("safeHref", () => {
     ["/vi/x", "/vi/x"],
   ])("allows %s", (input, out) => expect(safeHref(input)).toBe(out));
   it.each(["//a.example", "ftp://a.example", "javascript:x", "", "relative/path"])("refuses %j", (input) => expect(safeHref(input)).toBeNull());
+});
+
+describe("image nodes (media-library D6)", () => {
+  const photo = {
+    r2Key: "2026/12/pho-00000000",
+    variantWidths: [480, 960, 1600],
+    width: 1600,
+    height: 1067,
+    alt: 'Bát phở "ngon" <b>',
+    caption: "Phở & quẩy",
+    credit: "<An>",
+  };
+  const doc = (attrs: Record<string, unknown>) => ({ type: "doc", content: [{ type: "image", attrs }] });
+
+  it("renders a figure from the database data, escaping alt, caption and credit", () => {
+    const html = renderRichText(doc({ mediaId: 7 }), { images: new Map([[7, photo]]) });
+    expect(html).toBe(
+      '<figure><img src="/media/2026/12/pho-00000000/960" srcset="/media/2026/12/pho-00000000/480 480w, /media/2026/12/pho-00000000/960 960w, /media/2026/12/pho-00000000/1600 1600w" sizes="(min-width: 768px) 680px, 100vw" alt="Bát phở &quot;ngon&quot; &lt;b&gt;" width="1600" height="1067" loading="lazy" decoding="async">' +
+        "<figcaption>Phở &amp; quẩy · &lt;An&gt;</figcaption></figure>",
+    );
+  });
+
+  it("ignores every attribute except mediaId", () => {
+    const html = renderRichText(doc({ mediaId: 7, src: "javascript:alert(1)", alt: "x\" onerror=\"alert(1)", onerror: "alert(1)" }), {
+      images: new Map([[7, { ...photo, caption: null, credit: null }]]),
+    });
+    expect(html).not.toContain("javascript:");
+    expect(html).not.toContain("onerror");
+    expect(html).not.toContain("figcaption");
+  });
+
+  it("drops images whose id is unknown, missing or malformed", () => {
+    const images = new Map([[7, photo]]);
+    for (const attrs of [{ mediaId: 8 }, {}, { mediaId: "7; drop" }, { mediaId: -7 }, { mediaId: 7.5 }]) {
+      expect(renderRichText(doc(attrs), { images }), JSON.stringify(attrs)).toBe("");
+    }
+    expect(renderRichText(doc({ mediaId: 7 }))).toBe(""); // no images passed
+  });
+
+  it("renders single-file media (seed SVGs) without srcset", () => {
+    const html = renderRichText(doc({ mediaId: 1 }), { images: new Map([[1, { ...photo, r2Key: "seed/pho-bo.svg", variantWidths: [] }]]) });
+    expect(html).toContain('src="/media/seed/pho-bo.svg"');
+    expect(html).not.toContain("srcset");
+  });
+
+  it("collects image ids in order, once each, including nested ones", () => {
+    const d = {
+      type: "doc",
+      content: [
+        { type: "image", attrs: { mediaId: 3 } },
+        { type: "blockquote", content: [{ type: "image", attrs: { mediaId: 5 } }] },
+        { type: "image", attrs: { mediaId: 3 } },
+        { type: "image", attrs: { mediaId: "nope" } },
+      ],
+    };
+    expect(collectImageIds(d)).toEqual([3, 5]);
+  });
 });

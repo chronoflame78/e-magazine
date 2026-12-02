@@ -1,14 +1,14 @@
 import { saveAuthorAction } from "@/app/admin/actions";
 import { AuthorForm } from "@/components/admin/forms";
 import { getDb } from "@/db/client";
-import { listMediaOptions } from "@/lib/admin/queries";
+import { loadPickerMedia } from "@/lib/admin/picker";
 import { requireAdminPage } from "@/lib/auth/guard";
 
 export const metadata = { title: "New author" };
 
 export default async function NewAuthorPage() {
   await requireAdminPage();
-  const media = await listMediaOptions(await getDb());
+  const media = await loadPickerMedia(await getDb());
   return (
     <>
       <h1 className="mb-6 font-serif text-2xl font-bold">New author</h1>

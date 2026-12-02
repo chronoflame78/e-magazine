@@ -13,6 +13,7 @@ export default async function PanelLayout({ children }: { children: ReactNode })
     ["/admin/categories", "Categories"],
     ["/admin/authors", "Authors"],
     ["/admin/tags", "Tags"],
+    ["/admin/media", "Media"],
   ];
   return (
     <div className="min-h-screen">

@@ -6,6 +6,18 @@
 // initOpenNextCloudflareForDev) and `pnpm preview` (wrangler) both load.
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 
+/**
+ * The parts of Cloudflare's R2 binding the media routes use. Declared here rather than
+ * relying on the generated cloudflare-env.d.ts, which isn't committed.
+ */
+type R2Object = { size: number; httpEtag: string; httpMetadata?: { contentType?: string }; customMetadata?: Record<string, string>; writeHttpMetadata(headers: Headers): void };
+export type MediaBucketBinding = {
+  head(key: string): Promise<R2Object | null>;
+  get(key: string, options?: { onlyIf?: Headers }): Promise<(R2Object & { body?: ReadableStream }) | null>;
+  put(key: string, value: Uint8Array, options?: { httpMetadata?: { contentType?: string }; customMetadata?: Record<string, string> }): Promise<unknown>;
+  delete(keys: string | string[]): Promise<void>;
+};
+
 export type AppEnv = {
   /** Production: Cloudflare Hyperdrive binding in front of Neon. */
   HYPERDRIVE?: { connectionString: string };
@@ -13,8 +25,10 @@ export type AppEnv = {
   DATABASE_URL?: string;
   /** Absolute site origin for canonical URLs, Open Graph and the sitemap. */
   SITE_URL?: string;
-  /** Where media files are served from (local: /dev-media; production: R2 public domain). */
+  /** Where media files are served from: "/media" (the Worker route) or a custom domain on the bucket. */
   MEDIA_BASE_URL?: string;
+  /** Uploaded photos (media-library D2). */
+  MEDIA_BUCKET?: MediaBucketBinding;
   /** "on" lets search engines index the site; anything else hides it (deployment D2). */
   SITE_INDEXING?: string;
   /** Admin login (docs/features/admin/design.md): the username is a plain variable… */

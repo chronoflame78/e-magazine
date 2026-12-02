@@ -6,6 +6,7 @@
 //
 // Only *published* translations are ever returned (D8): see `isPublished()`.
 import { and, asc, count, desc, eq, exists, inArray, isNull, lte, or, sql, type SQL } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import type { Db } from "@/db/client";
 import {
   articleAuthors,
@@ -32,7 +33,9 @@ export const PAGE_SIZE = 12;
 // Shared shapes
 // ---------------------------------------------------------------------------
 
-export type Image = { r2Key: string; width: number; height: number; alt: string; caption: string | null; credit: string | null };
+const defaultMediaText = alias(mediaTranslations, "default_media_text");
+
+export type Image = { r2Key: string; variantWidths: number[]; width: number; height: number; alt: string; caption: string | null; credit: string | null };
 export type Link = { name: string; slug: string };
 /** Path of the same thing in each language where it is available, e.g. { vi: "/vi/x", en: "/en/y" }. */
 export type Alternates = Partial<Record<Locale, string>>;
@@ -126,10 +129,12 @@ export async function listArticles(db: Queryable, filter: ListFilter): Promise<{
         categoryName: categoryTranslations.name,
         categorySlug: categoryTranslations.slug,
         r2Key: media.r2Key,
+        variantWidths: media.variantWidths,
         width: media.width,
         height: media.height,
         credit: media.credit,
         alt: mediaTranslations.alt,
+        defaultAlt: defaultMediaText.alt,
         caption: mediaTranslations.caption,
       })
       .from(t)
@@ -140,6 +145,8 @@ export async function listArticles(db: Queryable, filter: ListFilter): Promise<{
       )
       .leftJoin(media, eq(media.id, articles.heroMediaId))
       .leftJoin(mediaTranslations, and(eq(mediaTranslations.mediaId, media.id), eq(mediaTranslations.locale, locale)))
+      // Alt text falls back to Vietnamese, which every photo has (media-library Q2).
+      .leftJoin(defaultMediaText, and(eq(defaultMediaText.mediaId, media.id), eq(defaultMediaText.locale, "vi")))
       .where(where)
       .orderBy(desc(t.publishedAt), desc(articles.id))
       .limit(limit)
@@ -157,7 +164,7 @@ export async function listArticles(db: Queryable, filter: ListFilter): Promise<{
       publishedAt: iso(r.publishedAt),
       category: r.categoryName && r.categorySlug ? { name: r.categoryName, slug: r.categorySlug } : null,
       hero: r.r2Key
-        ? { r2Key: r.r2Key, width: r.width!, height: r.height!, alt: r.alt ?? "", caption: r.caption, credit: r.credit }
+        ? { r2Key: r.r2Key, variantWidths: r.variantWidths ?? [], width: r.width!, height: r.height!, alt: r.alt ?? r.defaultAlt ?? "", caption: r.caption, credit: r.credit }
         : null,
     })),
   };
@@ -285,6 +292,7 @@ export async function getArticle(
     hero: row.hero
       ? {
           r2Key: row.hero.r2Key,
+          variantWidths: row.hero.variantWidths,
           width: row.hero.width,
           height: row.hero.height,
           alt: heroText?.alt ?? "",
@@ -387,7 +395,7 @@ export async function getAuthorBySlug(db: Queryable, locale: Locale, slug: strin
     slug: row.slug,
     bio: row.translations[0]?.bio ?? null,
     avatar: row.avatar
-      ? { r2Key: row.avatar.r2Key, width: row.avatar.width, height: row.avatar.height, alt: avatarText?.alt ?? row.name, caption: null, credit: row.avatar.credit }
+      ? { r2Key: row.avatar.r2Key, variantWidths: row.avatar.variantWidths, width: row.avatar.width, height: row.avatar.height, alt: avatarText?.alt ?? row.name, caption: null, credit: row.avatar.credit }
       : null,
     // Author slugs are the same in both languages.
     alternates: Object.fromEntries(LOCALES.map((l) => [l, `/${l}/author/${row.slug}`])),

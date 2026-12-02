@@ -8,13 +8,15 @@ import { redirect } from "next/navigation";
 import { revalidatePath, updateTag } from "next/cache";
 import { getDb } from "@/db/client";
 import { saveArticle, type Invalidation } from "@/lib/admin/articles";
+import { createMedia, deleteMedia, updateMedia, type MediaBucket } from "@/lib/admin/media";
 import { deleteAuthor, deleteCategory, deleteTag, saveAuthor, saveCategory, saveTag, type TaxonomyResult } from "@/lib/admin/taxonomy";
-import { parseArticleForm, parseAuthorForm, parseCategoryForm, parseTagForm, type FieldErrors } from "@/lib/admin/validate";
+import { parseArticleForm, parseAuthorForm, parseCategoryForm, parseMediaForm, parseTagForm, type FieldErrors } from "@/lib/admin/validate";
 import { requireAdminAction } from "@/lib/auth/guard";
 import { verifyPassword } from "@/lib/auth/password";
 import { isLoginAllowed, recordLoginAttempt } from "@/lib/auth/rate-limit";
 import { createSessionToken, SESSION_COOKIE, SESSION_MAX_AGE_SECONDS } from "@/lib/auth/session";
 import { appEnv } from "@/lib/env";
+import { mediaUrl } from "@/lib/media";
 
 export type FormState = { errors?: FieldErrors; saved?: boolean } | undefined;
 
@@ -125,4 +127,51 @@ export async function saveAuthorAction(_: FormState, form: FormData): Promise<Fo
 export async function deleteAuthorAction(_: FormState, form: FormData): Promise<FormState> {
   await requireAdminAction();
   return finish(await deleteAuthor(await getDb(), Number(form.get("id"))), "/admin/authors");
+}
+
+// ---------------------------------------------------------------------------
+// Media (docs/features/media-library/design.md)
+// ---------------------------------------------------------------------------
+
+/** A photo as the picker and the editor show it. */
+export type PickedMedia = { id: number; alt: string; thumb: string; preview: string };
+
+function mediaBucket(): MediaBucket {
+  const bucket = appEnv().MEDIA_BUCKET;
+  if (!bucket) throw new Error("The media bucket isn't configured (MEDIA_BUCKET).");
+  return bucket satisfies MediaBucket;
+}
+
+/**
+ * Saves a photo whose sizes the browser has already uploaded (D3). Called directly from
+ * the upload form (not through useActionState), so it returns the new photo for the picker.
+ */
+export async function createMediaAction(form: FormData): Promise<{ errors?: FieldErrors; media?: PickedMedia }> {
+  const session = await requireAdminAction();
+  const parsed = parseMediaForm(form);
+  if (!parsed.ok) return { errors: parsed.errors };
+  const key = String(form.get("key") ?? "");
+  const widths = String(form.get("widths") ?? "").split(",").map(Number);
+  const result = await createMedia(await getDb(), mediaBucket(), { ...parsed.value, key, widths }, session.username);
+  if (!result.ok) return { errors: result.errors };
+  const ref = { r2Key: key, variantWidths: widths };
+  return { media: { id: result.id, alt: parsed.value.translations.vi?.alt ?? "", thumb: mediaUrl(ref, 480), preview: mediaUrl(ref, 960) } };
+}
+
+export async function saveMediaAction(_: FormState, form: FormData): Promise<FormState> {
+  await requireAdminAction();
+  const parsed = parseMediaForm(form);
+  if (!parsed.ok) return { errors: parsed.errors };
+  const result = await updateMedia(await getDb(), Number(form.get("id")), parsed.value);
+  if (!result.ok) return { errors: result.errors };
+  invalidate(result.invalidate);
+  return { saved: true };
+}
+
+export async function deleteMediaAction(_: FormState, form: FormData): Promise<FormState> {
+  await requireAdminAction();
+  const result = await deleteMedia(await getDb(), mediaBucket(), Number(form.get("id")));
+  if (!result.ok) return { errors: result.errors };
+  invalidate(result.invalidate);
+  redirect("/admin/media");
 }

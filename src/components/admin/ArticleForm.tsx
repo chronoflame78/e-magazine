@@ -4,14 +4,15 @@
 // Design: docs/features/admin/design.md (D9, D10, D16)
 import Link from "next/link";
 import { useActionState, useState } from "react";
-import type { FormState } from "@/app/admin/actions";
+import type { FormState, PickedMedia } from "@/app/admin/actions";
 import type { ArticleFormData, Option } from "@/lib/admin/queries";
 import { LOCALES, type Locale } from "@/lib/locales";
 import { slugify } from "@/lib/slug";
+import { MediaField, MediaLibraryProvider } from "./MediaPicker";
 import { RichTextEditor } from "./RichTextEditor";
 import { buttonClass, Field, FormError, inputClass, secondaryButtonClass } from "./ui";
 
-type Options = { categories: Option[]; authors: Option[]; tags: Option[]; media: (Option & { url: string })[] };
+type Options = { categories: Option[]; authors: Option[]; tags: Option[]; media: PickedMedia[] };
 type Props = {
   action: (state: FormState, form: FormData) => Promise<FormState>;
   article: ArticleFormData;
@@ -29,11 +30,10 @@ export function ArticleForm({ action, article, options, savedJustNow }: Props) {
     Object.fromEntries(LOCALES.map((l) => [l, Boolean(article.translations[l]) || (!article.id && l === "vi")])) as Record<Locale, boolean>,
   );
   const [authorIds, setAuthorIds] = useState<number[]>(article.authorIds);
-  const [heroId, setHeroId] = useState<number | null>(article.heroMediaId);
-  const hero = options.media.find((m) => m.id === heroId);
   const tabHasError = (l: Locale) => Object.keys(errors).some((k) => k.startsWith(`${l}.`));
 
   return (
+    <MediaLibraryProvider initial={options.media}>
     <form action={formAction} className="space-y-8" noValidate>
       {article.id && <input type="hidden" name="id" value={article.id} />}
       <FormError message={errors.form} />
@@ -58,20 +58,7 @@ export function ArticleForm({ action, article, options, savedJustNow }: Props) {
           </select>
         </Field>
 
-        <Field label="Hero image" name="heroMediaId" error={errors.heroMediaId} hint="Uploading new images comes with the media library.">
-          <select id="heroMediaId" name="heroMediaId" value={heroId ?? ""} onChange={(e) => setHeroId(Number(e.target.value) || null)} className={inputClass}>
-            <option value="">None</option>
-            {options.media.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.label}
-              </option>
-            ))}
-          </select>
-          {hero && (
-            // eslint-disable-next-line @next/next/no-img-element -- small admin thumbnail
-            <img src={hero.url} alt="" className="mt-2 h-24 rounded object-cover" />
-          )}
-        </Field>
+        <MediaField name="heroMediaId" label="Hero image" initialId={article.heroMediaId} error={errors.heroMediaId} hint="Required to publish." />
 
         <Field label="Authors (in byline order)" name="authors">
           <ol className="space-y-1">
@@ -165,6 +152,7 @@ export function ArticleForm({ action, article, options, savedJustNow }: Props) {
           ))}
       </div>
     </form>
+    </MediaLibraryProvider>
   );
 }
 

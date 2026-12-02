@@ -280,6 +280,6 @@ names later features must use, and which writes must revalidate what:
 1. Running `scripts/seed.ts` prints a Node `MODULE_TYPELESS_PACKAGE_JSON` warning,
    because `package.json` has no `"type": "module"`. Harmless; adding `type: module`
    affects how every config file is loaded, so it wasn't changed here.
-2. Images used *inside* article bodies aren't tracked as references, so deleting such
-   a media row isn't blocked by the database (only hero images and avatars are).
-   The media-library feature should record body usage on save.
+2. ~~Images used *inside* article bodies aren't tracked as references.~~ **Resolved** by
+   the media library: `article_media` records body usage on every save and blocks deleting
+   a photo in use (docs/features/media-library/design.md, D7).

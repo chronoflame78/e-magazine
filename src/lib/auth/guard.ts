@@ -31,3 +31,13 @@ export async function requireAdminAction(): Promise<Session> {
   if (!session) throw new UnauthorizedError();
   return session;
 }
+
+/**
+ * For route handlers that write (the media upload route): the session, or null to answer
+ * 401. Unlike Server Actions, route handlers get no built-in Origin check, so a
+ * cross-site request is refused here too (the cookie is also SameSite=Strict).
+ */
+export async function adminSessionForRoute(request: Request): Promise<Session | null> {
+  if (request.headers.get("origin") !== new URL(request.url).origin) return null;
+  return currentSession();
+}

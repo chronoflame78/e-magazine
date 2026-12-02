@@ -4,7 +4,7 @@ import { ArticleCard } from "@/components/ArticleCard";
 import { ArticleView } from "@/components/ArticleView";
 import { PageShell } from "@/components/PageShell";
 import { getMessages, hasLocale, type Locale } from "@/lib/i18n";
-import { mediaUrl } from "@/lib/media";
+import { shareImage } from "@/lib/media";
 import { getArticlePage } from "@/lib/queries";
 import { absoluteUrl, jsonLd, pageMetadata } from "@/lib/seo";
 
@@ -48,7 +48,7 @@ export default async function ArticlePage({ params }: Props) {
     "@type": "Article",
     headline: article.title,
     description: article.excerpt ?? undefined,
-    image: article.hero ? [absoluteUrl(mediaUrl(article.hero.r2Key))] : undefined,
+    image: article.hero ? [absoluteUrl(shareImage(article.hero).url)] : undefined,
     datePublished: article.publishedAt,
     dateModified: article.updatedAt,
     inLanguage: locale,
