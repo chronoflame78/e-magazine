@@ -8,3 +8,5 @@ MEDIA_BASE_URL=/dev-media
 # Absolute origin for canonical URLs, Open Graph and the sitemap
 # (pnpm preview serves on :8787; pnpm dev on :3000).
 SITE_URL=http://localhost:8787
+# "on" lets search engines index the site. Production starts "off" (wrangler.jsonc).
+SITE_INDEXING=off

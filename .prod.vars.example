@@ -1,0 +1,4 @@
+# Copy to .prod.vars (gitignored) and paste the Neon connection string.
+# Never commit this file or paste the value into a chat.
+# Used only by: wrangler hyperdrive create, pnpm db:migrate:prod, pnpm db:seed:prod.
+PROD_DATABASE_URL=

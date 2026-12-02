@@ -1,6 +1,6 @@
 ---
 name: feature-spec
-description: Produce or amend the design specification for a new or changed feature, then stop for human approval before writing any implementation code. Use when a change touches the database schema (src/db/schema.ts), public URLs or SEO, caching/revalidation, admin access or security, a Cloudflare binding or third-party integration, the Worker bundle budget, or adds a new reader- or editor-facing capability. Skip for typo fixes, styling tweaks, copy changes, config changes, bug fixes that make the code match what design.md already says, and refactors that leave documented behavior and structure intact.
+description: Produce or amend the design specification for a new or changed feature, then stop for human approval before writing any implementation code. Use when a change touches the database schema (src/db/schema.ts), public URLs or SEO, caching/revalidation, admin access or security, a Cloudflare binding or third-party integration, the Workers CPU budget, or adds a new reader- or editor-facing capability. Skip for typo fixes, styling tweaks, copy changes, config changes, bug fixes that make the code match what design.md already says, and refactors that leave documented behavior and structure intact.
 ---
 
 # Feature specification workflow
@@ -35,8 +35,8 @@ Invoke this skill when the change touches any of:
 - **admin access and security** — Cloudflare Access, JWT verification, draft
   visibility, HTML sanitization, signed upload URLs: anything that decides who can
   read or write what;
-- **the Worker bundle budget** — any new server-side dependency (the Free plan allows
-  3 MiB gzipped; see `AGENTS.md`);
+- **the Workers CPU budget** — anything that adds server work per request, or a heavy
+  new server-side dependency (Free plan: 10 ms CPU per request, 1 s startup; see `AGENTS.md`);
 - **an integration** — a new Cloudflare binding, external service, analytics, ads,
   newsletter provider, payment;
 - **a new user-visible capability** — for readers or for editors in `/admin`.
@@ -92,7 +92,7 @@ Before writing anything:
 
 Prefer existing project conventions (see `AGENTS.md`). Avoid new dependencies and
 architectural changes the work does not require. Any dependency must run on
-Cloudflare Workers (no native Node modules) and fit the bundle budget.
+Cloudflare Workers (no native Node modules) and stay light on CPU and startup time.
 
 ## Step 2 — Write or amend `design.md`
 
@@ -128,8 +128,8 @@ Cover what applies; omit headings that don't.
 - **Data flow and caching** — which queries in `src/lib/queries` feed which pages,
   their cache tags, and which admin writes revalidate them. Static vs dynamic.
 - **Editor experience** — how it looks and behaves in `/admin`: forms, both languages, drafts.
-- **Runtime and performance** — Workers constraints, bundle size change (measured
-  with `pnpm check:size`), CPU per request, image sizes, Core Web Vitals.
+- **Runtime and performance** — Workers constraints, CPU per request (the Free plan's
+  10 ms), Worker size change (`pnpm check:size`), image sizes, Core Web Vitals.
 - **Error handling** — missing content, 404s, unpublished references, empty states.
 - **Technical decisions and trade-offs.**
 

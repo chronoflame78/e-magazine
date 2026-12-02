@@ -11,26 +11,35 @@ write and publish articles in a small custom admin at `/admin`; readers browse b
 category, read long-form features with large photography, search, share, and switch
 language.
 
-**Status:** the public reading pages work locally on the Workers runtime
-(`docs/features/reading-pages/design.md`), on top of the content model
-(`docs/features/content-model/design.md`). No admin and no deployment yet.
+**Status:** live at https://e-magazine.gaovanthet555.workers.dev with sample data,
+hidden from search engines (`docs/features/deployment/design.md`). Reading pages and
+content model are done; the admin is next.
 
 ## Hard constraint: Cloudflare Workers **Free** plan
 
-The project must run on the Workers Free plan. Every decision answers to these limits:
+The project must run on the Workers Free plan. Every decision answers to these limits
+(checked against Cloudflare's docs on 2026-12-02; re-check before relying on a number):
 
 | Limit (Free plan) | Value | How we stay under it |
 |---|---|---|
-| Worker bundle size | **3 MiB gzipped** | Small server dependencies only. Measure with `pnpm check:size`. |
-| CPU time per request | **10 ms** | Public pages are cached; rendering stored HTML, not converting rich text per request. |
+| **CPU time per request** | **10 ms** | The main budget. Public pages are cached; pages render stored HTML; no per-request rich-text conversion. |
+| Worker startup time | 1 second | Keep server dependencies lean; a bigger bundle starts slower. |
+| Worker size | 64 MiB **uncompressed** (no compressed limit) | Not a practical constraint (~7 MiB today). |
 | Requests | 100,000 / day | Static assets are served separately and don't count. |
 
-- **Bundle budget.** Currently **~1,522 KiB gzipped** (measured 2026-12-02, after the
-  reading pages). Part of that is Turbopack duplicating shared server code across
-  chunks (reading-pages tech debt 1). Any new **server-side** dependency: run `pnpm check:size`
-  before and after and report the difference. Over ~2.5 MiB, stop and ask.
-- Client-only code (browser JavaScript, CSS, fonts, images) does **not** count toward
-  the Worker limit, which is why heavy UI like the rich-text editor lives in the browser.
+- **Measured in production (2026-12-02):** cache hit 4–8 ms CPU; uncached page render
+  33–60 ms; fresh instance (startup) 100–211 ms. No request was cut off. **Decision: stay
+  on the Free plan** and accept occasional over-limit renders, watching the dashboard
+  for error 1102. Admin requests always render, so keep their server work minimal.
+- **CPU is the budget that matters.** Anything that renders on a request (admin
+  pages, uncached page renders) must stay well under 10 ms. Heavy work goes in the
+  browser (the rich-text editor) or happens once at save time (HTML sanitizing).
+- **Size**: `pnpm check:size` prints `Total Upload` (the uncompressed size, which is
+  what counts) and gzip (for reference only). Report the change when adding a
+  server-side dependency, mainly for its effect on startup time.
+- Earlier versions of this file claimed a 3 MiB compressed limit. That was wrong
+  and is why Payload CMS was ruled out; the 10 ms CPU limit still rules it out for
+  the admin on the Free plan.
 - Don't add a dependency that duplicates the stack below. Ask first.
 
 ## Stack
@@ -88,7 +97,7 @@ docker-compose.yml     local Postgres
 | `pnpm dev` | Next.js dev server (Node runtime), reads `.dev.vars` |
 | `pnpm preview` | Build and run in the real Workers runtime locally (port 8787), reads `.dev.vars` |
 | `pnpm build` | Next.js production build |
-| `pnpm check:size` | Workers build + `wrangler deploy --dry-run`; prints the gzipped bundle size |
+| `pnpm check:size` | Workers build + `wrangler deploy --dry-run`; prints the Worker size (`Total Upload` is what counts) |
 | `pnpm typecheck` | `next typegen` + `tsc --noEmit` |
 | `pnpm lint` | ESLint |
 | `pnpm db:generate` | Generate a SQL migration from `src/db/schema.ts` |
@@ -98,7 +107,10 @@ docker-compose.yml     local Postgres
 | `pnpm test` | Vitest: unit + database tests (need `pnpm db:up` + `pnpm db:migrate`, otherwise skipped with a warning) |
 | `pnpm test:e2e` | Playwright against a fresh `pnpm preview` (needs `pnpm db:seed`; port 8787 must be free) |
 | `pnpm cf-typegen` | Regenerate `cloudflare-env.d.ts` after changing `wrangler.jsonc` |
-| `pnpm deploy` | Deploy to Cloudflare (humans only; agents don't run this) |
+| `pnpm measure <url>` | Cold/warm timing and cache headers per page type |
+| `pnpm db:migrate:prod` | Apply migrations to production (reads `.prod.vars`) |
+| `pnpm db:seed:prod --yes` | Wipe production content and load sample data (refused once `SITE_INDEXING` is `on`) |
+| `pnpm deploy` | Build and deploy the production Worker |
 
 If the database tests print "skipped", say so; don't report them as passed.
 
@@ -118,8 +130,25 @@ only in `pnpm preview`.
 - Slugs: always generate with `slugify()` from `src/lib/slug.ts`. Its pattern and the
   database check constraints must stay identical.
 - Translatable text goes in the entity's `*_translations` table, one row per locale.
+- The Postgres client needs `max` > 1: concurrent queries on one connection hang
+  through Hyperdrive in production (see deployment design).
 - Use `getDb()` per request. Never keep a database client in module scope: Workers
   must not share I/O objects across requests.
+
+### Production and deploys
+- One environment: production (`wrangler.jsonc`, Worker `e-magazine`). Local dev uses
+  the same file; Wrangler simulates R2, D1 and Durable Objects locally.
+- **Agents never run `pnpm deploy`, `pnpm db:migrate:prod`, `pnpm db:seed:prod` or any
+  `wrangler` command that creates, changes or deletes Cloudflare resources without the
+  user's explicit approval in the current conversation.** Show the exact command first.
+- The production connection string lives only in `.prod.vars` (gitignored). Never print
+  it, never put it in a command line, never ask the user to paste it into the chat.
+- Order: `pnpm db:migrate:prod` before `pnpm deploy`. A deploy starts a fresh page cache.
+- `SITE_INDEXING=off` (in `wrangler.jsonc` `vars`) hides the site from search engines
+  (`robots.txt` disallow + `X-Robots-Tag` from `worker.ts`). It stays off while the site
+  holds sample data.
+- `worker.ts` wraps the generated `.open-next/worker.js` and must keep re-exporting
+  `DOQueueHandler`.
 
 ### Caching (important on the Free plan)
 - **Cache Components (`cacheComponents`, `'use cache'`) are disabled.** The OpenNext
@@ -127,10 +156,10 @@ only in `pnpm preview`.
   Use the standard model: `export const revalidate`, `unstable_cache` / fetch tags, and
   `revalidateTag` / `revalidatePath` after an admin save. Re-check when
   opennextjs-cloudflare PR #1318 ships.
-- The incremental cache is currently **read-only static assets** (no Cloudflare
-  resources needed). The "Failed to set to read-only cache" log lines in preview are
-  expected. Pages refreshing after an article is published requires a writable cache
-  (KV or R2) and a tag cache (D1); that choice goes through a design doc.
+- Page cache: R2 (pages) + D1 (tags) + Durable Object queue (time-based refresh), as in
+  `open-next.config.ts`. Locally these are simulated and persist in `.wrangler/`.
+- Hyperdrive query caching is **disabled** on purpose: it would feed stale rows into
+  pages regenerated after an edit.
 - Every public query is tagged (`article:<id>`, `category:<id>`, `home`, per locale),
   and every admin write revalidates the tags it affects. An untagged query or a write
   without revalidation means published edits silently don't appear.

@@ -15,7 +15,13 @@ export type AppEnv = {
   SITE_URL?: string;
   /** Where media files are served from (local: /dev-media; production: R2 public domain). */
   MEDIA_BASE_URL?: string;
+  /** "on" lets search engines index the site; anything else hides it (deployment D2). */
+  SITE_INDEXING?: string;
 };
+
+export function indexingEnabled(): boolean {
+  return appEnv().SITE_INDEXING === "on";
+}
 
 /** The current request's environment; falls back to process.env outside a request. */
 export function appEnv(): AppEnv {

@@ -211,8 +211,9 @@ flowchart LR
    layer and shared modules into several near-identical chunks (two page chunks of
    ~100 KiB gzipped each, plus route-handler chunks), so they are counted 3–4 times.
    Possible fix to measure: build with webpack (`next build --webpack`, which needs
-   Tailwind via PostCSS instead of the Turbopack loader). Bundle is 1,522 KiB, about
-   half the 3 MiB limit.
+   Tailwind via PostCSS instead of the Turbopack loader). Low priority: the Free plan
+   has no compressed size limit (64 MiB uncompressed; the bundle is ~7 MiB), so this
+   matters only for startup time. (The 3 MiB limit assumed when this was written was wrong.)
 2. **Language cookie is only saved once JavaScript has loaded.** A reader who clicks
    the switcher in the first moment after page load navigates correctly, but `/` won't
    remember the choice. Minor; a server-side redirect endpoint would remove it.

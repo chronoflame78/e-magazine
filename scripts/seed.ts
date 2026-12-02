@@ -1,21 +1,44 @@
-// Dev-only sample data. Run with `pnpm db:seed` (Node 24 runs TypeScript natively).
-// Wipes all content tables first, so it refuses to touch anything but a local database.
-// Design: docs/features/content-model/design.md
-import { existsSync } from "node:fs";
+// Sample data. Wipes all content tables first, then inserts articles in both languages.
+//   pnpm db:seed                 local Docker database (refuses anything else)
+//   pnpm db:seed:prod --yes      production, only while SITE_INDEXING is "off"
+// Node 24 runs this TypeScript file natively.
+// Design: docs/features/content-model/design.md, docs/features/deployment/design.md (D8)
+import { existsSync, readFileSync } from "node:fs";
 import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as s from "../src/db/schema.ts";
+import { prodDatabaseUrl } from "./lib/prod-db.ts";
 
-// Local settings live in .dev.vars (not .env.local, which OpenNext would bundle into the Worker).
-if (!process.env.DATABASE_URL && existsSync(".dev.vars")) process.loadEnvFile(".dev.vars");
-const url = process.env.DATABASE_URL;
-if (!url) throw new Error("DATABASE_URL is not set (see .dev.vars.example)");
-const host = new URL(url).hostname;
-if (host !== "localhost" && host !== "127.0.0.1") {
-  throw new Error(`Refusing to seed non-local database at ${host}`);
+const args = process.argv.slice(2);
+const targetProd = args.includes("--target") && args[args.indexOf("--target") + 1] === "prod";
+
+function resolveUrl(): string {
+  if (!targetProd) {
+    // Local settings live in .dev.vars (not .env.local, which OpenNext would bundle into the Worker).
+    if (!process.env.DATABASE_URL && existsSync(".dev.vars")) process.loadEnvFile(".dev.vars");
+    const url = process.env.DATABASE_URL;
+    if (!url) throw new Error("DATABASE_URL is not set (see .dev.vars.example)");
+    const host = new URL(url).hostname;
+    if (host !== "localhost" && host !== "127.0.0.1") throw new Error(`Refusing to seed non-local database at ${host}`);
+    return url;
+  }
+
+  // Production: never once the site is live with real content.
+  const wrangler = readFileSync("wrangler.jsonc", "utf8");
+  if (/"SITE_INDEXING"s*:s*"on"/.test(wrangler)) {
+    throw new Error("Refusing to seed production: SITE_INDEXING is \"on\" in wrangler.jsonc, so the site has real content.");
+  }
+  const url = prodDatabaseUrl();
+  const host = new URL(url).hostname;
+  if (!args.includes("--yes")) {
+    throw new Error(`This would WIPE all content in the production database at ${host}. Re-run with --yes to confirm.`);
+  }
+  console.log(`Seeding production database at ${host}`);
+  return url;
 }
 
+const url = resolveUrl();
 const client = postgres(url, { max: 1, onnotice: () => {} });
 const db = drizzle(client, { schema: s });
 const SEEDER = "seed@localhost";

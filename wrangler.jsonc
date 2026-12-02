@@ -1,27 +1,71 @@
+// Production Worker. Design: docs/features/deployment/design.md
+// `wrangler dev` / `pnpm preview` simulate R2, D1 and Durable Objects locally and never
+// touch the real ones; `.dev.vars` overrides `vars` locally.
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
-	"main": ".open-next/worker.js",
 	"name": "e-magazine",
+	"main": "worker.ts",
 	"compatibility_date": "2026-12-01",
-	"compatibility_flags": [
-		"nodejs_compat",
-		"global_fetch_strictly_public"
-	],
+	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+	"workers_dev": true,
+	"preview_urls": false,
 	"assets": {
 		"directory": ".open-next/assets",
 		"binding": "ASSETS"
 	},
+	"vars": {
+		// Public origin for canonical URLs, Open Graph and the sitemap.
+		"SITE_URL": "https://e-magazine.gaovanthet555.workers.dev",
+		"MEDIA_BASE_URL": "/dev-media",
+		// "off" while the site holds sample data; "on" once real content is in (design D2, D8).
+		"SITE_INDEXING": "off"
+	},
 	"services": [
 		{
-			// Self-reference service binding, the service name must match the worker name
-			// see https://opennext.js.org/cloudflare/caching
+			// Required by the R2 cache and D1 tag cache; must match "name".
 			"binding": "WORKER_SELF_REFERENCE",
 			"service": "e-magazine"
 		}
 	],
+	"hyperdrive": [
+		{
+			"binding": "HYPERDRIVE",
+			"id": "13a8719fa90f4723b09ef65f9e82950f",
+			// Local Docker Postgres (dev-only credentials, see docker-compose.yml)
+			"localConnectionString": "postgres://emag:emag@localhost:54329/emag"
+		}
+	],
+	"r2_buckets": [
+		{
+			// OpenNext incremental (page) cache
+			"binding": "NEXT_INC_CACHE_R2_BUCKET",
+			"bucket_name": "e-magazine-cache"
+		}
+	],
+	"d1_databases": [
+		{
+			// OpenNext tag cache (revalidateTag / revalidatePath)
+			"binding": "NEXT_TAG_CACHE_D1",
+			"database_name": "e-magazine-tags",
+			"database_id": "8bc965cb-fa40-40ff-8b7d-6a3526e8175c"
+		}
+	],
+	"durable_objects": {
+		"bindings": [
+			{
+				// OpenNext queue for time-based revalidation
+				"name": "NEXT_CACHE_DO_QUEUE",
+				"class_name": "DOQueueHandler"
+			}
+		]
+	},
+	"migrations": [
+		{
+			"tag": "v1",
+			"new_sqlite_classes": ["DOQueueHandler"]
+		}
+	],
 	"images": {
-		// Enable image optimization
-		// see https://opennext.js.org/cloudflare/howtos/image
 		"binding": "IMAGES"
 	}
 }

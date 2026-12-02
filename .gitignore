@@ -51,3 +51,6 @@ next-env.d.ts
 # Playwright
 /test-results/
 /playwright-report/
+
+# Production database connection string (deployment D7)
+.prod.vars

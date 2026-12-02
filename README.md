@@ -37,7 +37,7 @@ Built to run on the **Cloudflare Workers Free plan**.
 | Framework | **Next.js 16** (App Router, TypeScript) | Server rendering + caching suits a content site; strong SEO |
 | Hosting | **Cloudflare Workers** via **OpenNext** | Free plan, global edge |
 | Database | **PostgreSQL** (Neon in production, Docker locally) | Relational fit for articles, categories, authors, translations |
-| DB access | **Drizzle ORM** + postgres.js, through **Cloudflare Hyperdrive** | Small enough for the 3 MiB Worker limit; Hyperdrive pools connections |
+| DB access | **Drizzle ORM** + postgres.js, through **Cloudflare Hyperdrive** | Light on CPU and startup time; Hyperdrive pools connections |
 | Admin login | **Cloudflare Access** | Free for small teams; keeps auth code out of the bundle |
 | Editor | **Tiptap** (in the browser) | Browser code doesn't count toward the Worker size limit |
 | Media | **Cloudflare R2** + **Cloudflare Images** | No egress fees; resizing without `sharp` |
@@ -46,11 +46,12 @@ Built to run on the **Cloudflare Workers Free plan**.
 | Search | Postgres full-text + `unaccent` | No extra service |
 
 ### Why not a full CMS (Payload, etc.)?
-The Workers Free plan allows a 3 MiB (gzipped) server bundle and 10 ms of CPU per
-request. A full CMS ships its whole admin, API layers and editor in the server
-bundle, and usually exceeds 3 MiB on its own. A small custom admin keeps the bundle
-at about 1 MiB today. The cost: drafts, revisions, previews and roles are built by
-hand, as needed.
+The Workers Free plan allows **10 ms of CPU per request**. A full CMS like Payload
+renders its admin panel on the server, which would very likely exceed that. A small
+custom admin keeps server work minimal (the rich-text editor runs in the browser).
+The cost: drafts, revisions, previews and roles are built by hand, as needed.
+(This decision was first made on a 3 MiB size limit that turned out not to exist; the
+CPU limit still supports it.)
 
 ## Getting started
 
@@ -83,7 +84,7 @@ try WSL.
 | `pnpm dev` | Dev server |
 | `pnpm preview` | Local Workers-runtime preview |
 | `pnpm build` | Next.js production build |
-| `pnpm check:size` | Print the Worker's gzipped size (must stay under 3 MiB) |
+| `pnpm check:size` | Print the Worker's size (limit: 64 MiB uncompressed) |
 | `pnpm test` | Unit and database tests (Vitest) |
 | `pnpm test:e2e` | End-to-end tests in Chromium (Playwright; run `pnpm db:seed` first) |
 | `pnpm typecheck` / `pnpm lint` | Static checks |
@@ -92,17 +93,27 @@ try WSL.
 | `pnpm db:seed` | Load local sample data |
 | `pnpm deploy` | Deploy to Cloudflare |
 
-## Deployment (not set up yet)
+## Deployment
+
+One environment: production, on the Workers Free plan. First-time setup is in
+`docs/features/deployment/design.md`. Routine deploy:
+
+```bash
+pnpm db:migrate:prod   # if there are new migrations (reads .prod.vars)
+pnpm deploy
+```
+
+The site starts with `SITE_INDEXING=off` (hidden from search engines) while it holds
+sample data.
+
+### Resources
 
 Cloudflare resources to create when we first deploy:
 
-- **Neon** Postgres database, and a **Hyperdrive** config pointing at it (binding `HYPERDRIVE`)
-- **R2** bucket for media
-- A writable page cache (KV or R2) and a tag cache (D1), so published edits appear without a redeploy
-- **Cloudflare Access** application protecting `/admin`; disable the `workers.dev` URL
-- Migrations run from CI (`pnpm db:migrate`) before deploy, never on request
-
-Check the Free-plan limits for Hyperdrive, R2 and KV when creating them.
+- **Neon** Postgres (Singapore) behind **Hyperdrive** `e-magazine-db` (query caching off)
+- **R2** bucket `e-magazine-cache` (page cache), **D1** `e-magazine-tags` (cache tags),
+  Durable Object `DOQueueHandler` (time-based refresh)
+- Later: R2 bucket for media; **Cloudflare Access** protecting `/admin`
 
 ## Project docs
 

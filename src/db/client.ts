@@ -21,9 +21,11 @@ export const getDb = cache(async () => {
   const url = HYPERDRIVE?.connectionString ?? DATABASE_URL;
   if (!url) throw new Error("No database configured: set DATABASE_URL or bind HYPERDRIVE");
 
-  // Hyperdrive does the pooling, so one connection per request is enough.
+  // max: 5, as in Cloudflare's Hyperdrive examples. With max: 1, concurrent queries
+  // (Promise.all) are pipelined on one connection, which hangs through Hyperdrive in
+  // production (works locally). The Free plan allows 6 simultaneous connections per request.
   // fetch_types: false avoids an extra round-trip on every new connection.
-  const client = postgres(url, { max: 1, fetch_types: false, prepare: true });
+  const client = postgres(url, { max: 5, fetch_types: false });
   return drizzle(client, { schema });
 });
 
