@@ -1,0 +1,14 @@
+# Local PostgreSQL for development. Production uses Neon via Cloudflare Hyperdrive.
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: emag
+      POSTGRES_PASSWORD: emag
+      POSTGRES_DB: emag
+    ports:
+      - "54329:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+volumes:
+  pgdata:

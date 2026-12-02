@@ -1,0 +1,3 @@
+# Copy to .dev.vars (wrangler / pnpm preview) and .env.local (pnpm dev)
+NEXTJS_ENV=development
+DATABASE_URL=postgres://emag:emag@localhost:54329/emag
