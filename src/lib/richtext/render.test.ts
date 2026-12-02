@@ -144,3 +144,27 @@ describe("image nodes (media-library D6)", () => {
     expect(collectImageIds(d)).toEqual([3, 5]);
   });
 });
+
+describe("youtube nodes (reading-pages R13)", () => {
+  const doc = (attrs: Record<string, unknown>) => ({ type: "doc", content: [{ type: "youtube", attrs }] });
+
+  it("embeds a valid id from youtube-nocookie.com, lazily, with an escaped caption", () => {
+    expect(renderRichText(doc({ videoId: "dQw4w9WgXcQ", caption: 'Hạ Long <"bay">' }))).toBe(
+      '<figure class="video"><iframe src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ" title="Hạ Long &lt;&quot;bay&quot;&gt;" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>' +
+        "<figcaption>Hạ Long &lt;&quot;bay&quot;&gt;</figcaption></figure>",
+    );
+    expect(renderRichText(doc({ videoId: "dQw4w9WgXcQ" }))).toContain('title="YouTube video"');
+  });
+
+  it("renders nothing for anything but an 11-character id", () => {
+    for (const videoId of ["dQw4w9WgXc", "dQw4w9WgXcQQ", "dQw4w9WgX/Q", 'dQw4w9WgX"Q', "javascript:", "https://evil.example/x", "dQw4w9WgXc?", null, 12345678901]) {
+      expect(renderRichText(doc({ videoId })), String(videoId)).toBe("");
+    }
+  });
+
+  it("ignores any URL or host the document tries to supply", () => {
+    const html = renderRichText(doc({ videoId: "dQw4w9WgXcQ", src: "https://evil.example/embed", host: "evil.example", onload: "alert(1)" }));
+    expect(html).not.toContain("evil");
+    expect(html).not.toContain("onload");
+  });
+});

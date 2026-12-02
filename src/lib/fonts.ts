@@ -1,17 +1,11 @@
-// Fonts shared by the public site and the admin. Both include Vietnamese glyphs;
-// next/font self-hosts them (no Google request at runtime).
-import { Be_Vietnam_Pro, Noto_Serif } from "next/font/google";
+// The site's one typeface (reading-pages R3): Josefin Sans, as on the reference magazine.
+// Vietnamese subset included; next/font self-hosts it (no Google request at runtime).
+import { Josefin_Sans } from "next/font/google";
 
-export const sans = Be_Vietnam_Pro({
+export const sans = Josefin_Sans({
   subsets: ["latin", "vietnamese"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-be-vietnam",
-  display: "swap",
-});
-
-export const serif = Noto_Serif({
-  subsets: ["latin", "vietnamese"],
-  weight: ["400", "600", "700"],
-  variable: "--font-noto-serif",
+  weight: ["300", "400", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-josefin",
   display: "swap",
 });

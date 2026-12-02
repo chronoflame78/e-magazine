@@ -17,7 +17,9 @@ Built to run on the **Cloudflare Workers Free plan**.
 - Vietnamese and English, with a language switcher (`/vi/...`, `/en/...`)
 - Home page with a lead story, per-category sections, trending and latest articles
 - Category and subcategory pages, paginated
-- Long-form articles: hero image, captions, photo credits, pull quotes, galleries, embedded video
+- Long-form articles: hero image, captions, photo credits, pull quotes, photos and YouTube videos in the text
+- Layout and sections modelled on vietnamheritage.com.vn: Travel, History & Books, Food,
+  Photography, Videos, Arts & Culture, What's on; menu panels with each section's newest stories
 - Author pages and tags
 - Full-text search that handles Vietnamese diacritics
 - Related articles, social sharing, RSS feed, sitemap
@@ -25,7 +27,7 @@ Built to run on the **Cloudflare Workers Free plan**.
 
 **Editors** (custom admin at `/admin`)
 - Write and edit articles in both languages, with a rich-text editor (Tiptap)
-- Drafts and publishing
+- Drafts and publishing; a "Featured" checkbox picks the home page's lead stories
 - Draft preview; archive instead of delete
 - Categories, authors, tags
 - Media library: photos resized in the browser, stored in Cloudflare R2, used as hero

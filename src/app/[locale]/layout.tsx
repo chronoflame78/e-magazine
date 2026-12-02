@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { DEFAULT_LOCALE, getMessages, hasLocale } from "@/lib/i18n";
-import { sans, serif } from "@/lib/fonts";
+import { sans } from "@/lib/fonts";
 import { siteUrl } from "@/lib/seo";
 import "../globals.css";
 
@@ -24,7 +24,7 @@ export default async function LocaleLayout({ children, params }: Props) {
   const { locale: raw } = await params;
   const locale = hasLocale(raw) ? raw : DEFAULT_LOCALE;
   return (
-    <html lang={locale} className={`${sans.variable} ${serif.variable} antialiased`}>
+    <html lang={locale} className={`${sans.variable} antialiased`}>
       <body className="min-h-screen">{children}</body>
     </html>
   );

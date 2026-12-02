@@ -39,6 +39,7 @@ export type ArticleFormData = {
   id: number | null;
   categoryId: number | null;
   heroMediaId: number | null;
+  featured: boolean;
   authorIds: number[];
   tagIds: number[];
   translations: Partial<
@@ -71,6 +72,7 @@ export async function getArticleForEdit(db: Queryable, id: number): Promise<Arti
     id,
     categoryId: article.categoryId,
     heroMediaId: article.heroMediaId,
+    featured: article.featuredAt !== null,
     authorIds: authorRows.map((r) => r.authorId),
     tagIds: tagRows.map((r) => r.tagId),
     translations: Object.fromEntries(

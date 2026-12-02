@@ -3,91 +3,119 @@ import { formatDate, type Locale } from "@/lib/i18n";
 import type { ArticleCard as Card } from "@/lib/queries";
 import { MediaImage } from "./MediaImage";
 
-type Variant = "lead" | "standard" | "compact";
+// Article cards in the reference magazine's styles (reading-pages R7–R11):
+// - "highlight": photo, ochre uppercase title, excerpt, category chip (home Highlights)
+// - "tile": photo with the title in white over a dark gradient (mosaic, home bands)
+// - "row": photo left, text right (category, author and tag pages)
+// - "mini": small thumbnail + title (sidebar, related stories)
+// - "menu": photo + centred title (menu panels)
 
-export function ArticleCard({ article, locale, variant = "standard" }: { article: Card; locale: Locale; variant?: Variant }) {
-  const href = `/${locale}/${article.slug}`;
+const href = (locale: Locale, a: Card) => `/${locale}/${a.slug}`;
+const title = "font-bold uppercase leading-snug tracking-[0.12em]";
 
-  if (variant === "lead") {
-    return (
-      <article className="grid gap-6 md:grid-cols-5 md:items-center">
-        <Link href={href} className="block overflow-hidden md:col-span-3">
-          {article.hero ? (
-            <MediaImage image={article.hero} priority sizes="(min-width: 768px) 60vw, 100vw" className="aspect-[3/2] w-full object-cover" />
-          ) : (
-            <div className="aspect-[3/2] w-full bg-rule" />
-          )}
-        </Link>
-        <div className="md:col-span-2">
-          {article.category && <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">{article.category.name}</p>}
-          <h2 className="mt-3 font-serif text-3xl font-bold leading-tight sm:text-4xl">
-            <Link href={href} className="hover:text-accent">
-              {article.title}
-            </Link>
-          </h2>
-          {article.excerpt && <p className="mt-4 text-lg leading-relaxed text-muted">{article.excerpt}</p>}
-          <p className="mt-4 text-sm text-muted">
-            <time dateTime={article.publishedAt}>{formatDate(article.publishedAt, locale)}</time>
-          </p>
-        </div>
-      </article>
-    );
-  }
+function Photo({ article, sizes, className, priority }: { article: Card; sizes: string; className: string; priority?: boolean }) {
+  return article.hero ? (
+    <MediaImage image={article.hero} sizes={sizes} priority={priority} className={className} />
+  ) : (
+    <div className={`${className} bg-chip`} />
+  );
+}
 
-  if (variant === "compact") {
-    return (
-      <article className="flex gap-4">
-        <Link href={href} className="block w-28 shrink-0">
-          {article.hero ? (
-            <MediaImage image={article.hero} sizes="112px" className="aspect-square w-full object-cover" />
-          ) : (
-            <div className="aspect-square w-full bg-rule" />
-          )}
-        </Link>
-        <div>
-          <h3 className="font-serif text-lg font-semibold leading-snug">
-            <Link href={href} className="hover:text-accent">
-              {article.title}
-            </Link>
-          </h3>
-          <p className="mt-1 text-xs text-muted">
-            <time dateTime={article.publishedAt}>{formatDate(article.publishedAt, locale)}</time>
-          </p>
-        </div>
-      </article>
-    );
-  }
-
+/** The grey category label under a card (R11). */
+export function CategoryChip({ locale, article }: { locale: Locale; article: Card }) {
+  if (!article.category) return null;
   return (
-    <article data-testid="article-card">
-      <Link href={href} className="block overflow-hidden">
-        {article.hero ? (
-          <MediaImage image={article.hero} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="aspect-[3/2] w-full object-cover transition duration-500 hover:scale-[1.02]" />
-        ) : (
-          <div className="aspect-[3/2] w-full bg-rule" />
-        )}
+    <Link
+      href={`/${locale}/category/${article.category.slug}`}
+      className="inline-block bg-chip px-2 pb-1 pt-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-muted hover:bg-accent hover:text-paper"
+    >
+      {article.category.name}
+    </Link>
+  );
+}
+
+export function HighlightCard({ article, locale }: { article: Card; locale: Locale }) {
+  return (
+    <article className="border-b border-dotted border-rule pb-8">
+      <Link href={href(locale, article)} className="block overflow-hidden">
+        <Photo article={article} sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw" className="aspect-[3/2] w-full object-cover transition duration-500 hover:scale-[1.03]" />
       </Link>
-      {article.category && <p className="mt-4 text-xs font-semibold uppercase tracking-[0.2em] text-accent">{article.category.name}</p>}
-      <h3 className="mt-2 font-serif text-xl font-semibold leading-snug">
-        <Link href={href} className="hover:text-accent">
+      <h3 className={`mt-6 text-xl text-accent ${title}`}>
+        <Link href={href(locale, article)} className="hover:text-accent-dark">
           {article.title}
         </Link>
       </h3>
-      {article.excerpt && <p className="mt-2 line-clamp-3 leading-relaxed text-muted">{article.excerpt}</p>}
-      <p className="mt-3 text-xs text-muted">
-        <time dateTime={article.publishedAt}>{formatDate(article.publishedAt, locale)}</time>
-      </p>
+      {article.excerpt && <p className="mt-3 line-clamp-3 text-[15px] leading-relaxed text-muted">{article.excerpt}</p>}
+      <div className="mt-4 flex items-center gap-3">
+        <CategoryChip locale={locale} article={article} />
+        <time dateTime={article.publishedAt} className="pt-0.5 text-xs text-muted">
+          {formatDate(article.publishedAt, locale)}
+        </time>
+      </div>
     </article>
   );
 }
 
-export function ArticleGrid({ articles, locale, emptyText }: { articles: Card[]; locale: Locale; emptyText: string }) {
-  if (articles.length === 0) return <p className="py-12 text-center text-muted">{emptyText}</p>;
+export function TileCard({ article, locale, className = "", sizes, priority, large }: { article: Card; locale: Locale; className?: string; sizes: string; priority?: boolean; large?: boolean }) {
   return (
-    <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-      {articles.map((a) => (
-        <ArticleCard key={a.id} article={a} locale={locale} />
-      ))}
-    </div>
+    <article className={`group relative overflow-hidden bg-night ${className}`}>
+      <Link href={href(locale, article)} className="absolute inset-0">
+        <Photo article={article} sizes={sizes} priority={priority} className="size-full object-cover transition duration-700 group-hover:scale-[1.04]" />
+        <span className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
+        <span className="absolute inset-x-0 bottom-0 p-5 text-center sm:p-7">
+          <span className={`block text-white drop-shadow ${title} ${large ? "text-2xl sm:text-3xl" : "text-base sm:text-lg"}`}>{article.title}</span>
+        </span>
+      </Link>
+    </article>
+  );
+}
+
+export function RowCard({ article, locale }: { article: Card; locale: Locale }) {
+  return (
+    <article data-testid="article-card" className="grid gap-6 border-b border-dotted border-rule pb-8 sm:grid-cols-[260px_1fr]">
+      <Link href={href(locale, article)} className="block overflow-hidden">
+        <Photo article={article} sizes="(min-width: 640px) 260px, 100vw" className="aspect-[3/2] w-full object-cover transition duration-500 hover:scale-[1.03]" />
+      </Link>
+      <div>
+        <h2 className={`text-xl text-accent ${title}`}>
+          <Link href={href(locale, article)} className="hover:text-accent-dark">
+            {article.title}
+          </Link>
+        </h2>
+        {article.excerpt && <p className="mt-3 line-clamp-3 text-[15px] leading-relaxed text-muted">{article.excerpt}</p>}
+        <div className="mt-4 flex items-center gap-3">
+          <CategoryChip locale={locale} article={article} />
+          <time dateTime={article.publishedAt} className="pt-0.5 text-xs text-muted">
+            {formatDate(article.publishedAt, locale)}
+          </time>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+export function MiniCard({ article, locale }: { article: Card; locale: Locale }) {
+  return (
+    <article className="flex gap-4 border-b border-dotted border-rule py-4">
+      <Link href={href(locale, article)} className="block w-24 shrink-0 overflow-hidden">
+        <Photo article={article} sizes="96px" className="aspect-[3/2] w-full object-cover" />
+      </Link>
+      <h3 className={`text-[13px] text-accent ${title}`}>
+        <Link href={href(locale, article)} className="hover:text-accent-dark">
+          {article.title}
+        </Link>
+      </h3>
+    </article>
+  );
+}
+
+export function MenuCard({ article, locale }: { article: Card; locale: Locale }) {
+  return (
+    <article>
+      <Link href={href(locale, article)} className="group block">
+        <Photo article={article} sizes="260px" className="aspect-[3/2] w-full object-cover" />
+        <span className={`mt-4 block text-center text-[13px] text-ink group-hover:text-accent ${title}`}>{article.title}</span>
+      </Link>
+    </article>
   );
 }

@@ -182,6 +182,9 @@ export const articles = pgTable(
       .references(() => categories.id, { onDelete: "restrict" }),
     // Required to publish; checked in app code, since drafts may not have one yet.
     heroMediaId: integer("hero_media_id").references(() => media.id, { onDelete: "restrict" }),
+    // Set (database clock) when an editor ticks "Featured"; null otherwise. Newest featured
+    // lead the home page and fill the sidebar (reading-pages R15).
+    featuredAt: timestamp("featured_at", { withTimezone: true }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
     createdBy: text("created_by"),

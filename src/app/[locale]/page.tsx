@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArticleCard, ArticleGrid } from "@/components/ArticleCard";
+import { HighlightCard, TileCard } from "@/components/ArticleCard";
 import { PageShell } from "@/components/PageShell";
-import { getMessages, hasLocale, LOCALES } from "@/lib/i18n";
-import { getHome } from "@/lib/queries";
+import { SectionHeading } from "@/components/SectionHeading";
+import { getMessages, hasLocale, LOCALES, type Locale } from "@/lib/i18n";
+import { getHome, type HomeBand } from "@/lib/queries";
 import { pageMetadata } from "@/lib/seo";
 
 export const revalidate = 86400;
@@ -28,39 +28,90 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
+/** The section bands cycle through four layouts, as on the reference (R7). */
+function Band({ band, locale, layout }: { band: HomeBand; locale: Locale; layout: number }) {
+  const m = getMessages(locale);
+  const items = band.items;
+  const tile = "(min-width: 1140px) 380px, (min-width: 640px) 33vw, 100vw";
+  let body;
+  if (items.length === 1) {
+    body = <TileCard article={items[0]} locale={locale} large sizes="(min-width: 1140px) 1140px, 100vw" className="aspect-[4/3] sm:aspect-[21/8]" />;
+  } else if ((layout === 1 || items.length === 2) && items.length >= 2) {
+    body = (
+      <div className="grid gap-1 sm:grid-cols-2">
+        {items.slice(0, 2).map((a) => (
+          <TileCard key={a.id} article={a} locale={locale} large sizes="(min-width: 1140px) 570px, (min-width: 640px) 50vw, 100vw" className="aspect-[4/3]" />
+        ))}
+      </div>
+    );
+  } else if (layout === 2) {
+    body = (
+      <div className="grid gap-8 sm:grid-cols-3">
+        {items.slice(0, 3).map((a) => (
+          <HighlightCard key={a.id} article={a} locale={locale} />
+        ))}
+      </div>
+    );
+  } else if (layout === 3 && items.length >= 3) {
+    body = (
+      <div className="grid gap-1 sm:grid-cols-3 sm:grid-rows-2">
+        <TileCard article={items[0]} locale={locale} large sizes="(min-width: 1140px) 760px, 100vw" className="aspect-[4/3] sm:col-span-2 sm:row-span-2 sm:aspect-auto" />
+        {items.slice(1, 3).map((a) => (
+          <TileCard key={a.id} article={a} locale={locale} sizes={tile} className="aspect-[4/3]" />
+        ))}
+      </div>
+    );
+  } else {
+    body = (
+      <div className="grid gap-1 sm:grid-cols-3">
+        {items.slice(0, 3).map((a) => (
+          <TileCard key={a.id} article={a} locale={locale} sizes={tile} className="aspect-[5/4]" />
+        ))}
+      </div>
+    );
+  }
+  return (
+    <section className="mt-20">
+      <SectionHeading href={`/${locale}/category/${band.category.slug}`} linkLabel={m.list.seeAll}>
+        {band.category.name}
+      </SectionHeading>
+      {body}
+    </section>
+  );
+}
+
 export default async function HomePage({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(locale)) notFound();
   const m = getMessages(locale);
   const home = await getHome(locale);
+  const [lead, ...side] = home.mosaic;
+
+  const mosaic = lead ? (
+    <div className="mb-16 grid gap-1 md:grid-cols-3 md:grid-rows-2">
+      <TileCard article={lead} locale={locale} large priority sizes="(min-width: 1140px) 760px, 100vw" className="aspect-[4/3] md:col-span-2 md:row-span-2 md:aspect-auto md:min-h-[520px]" />
+      {side.map((a) => (
+        <TileCard key={a.id} article={a} locale={locale} sizes="(min-width: 1140px) 380px, 100vw" className="aspect-[4/3] md:aspect-auto md:min-h-[258px]" />
+      ))}
+    </div>
+  ) : null;
+
+  const bands = home.bands.map((band, i) => <Band key={band.category.id} band={band} locale={locale} layout={i % 4} />);
 
   return (
-    <PageShell locale={locale} alternates={Object.fromEntries(LOCALES.map((l) => [l, `/${l}`]))}>
+    <PageShell locale={locale} alternates={Object.fromEntries(LOCALES.map((l) => [l, `/${l}`]))} before={mosaic} after={bands} sidebar>
       <h1 className="sr-only">{m.site.name}</h1>
-      {home.lead ? <ArticleCard article={home.lead} locale={locale} variant="lead" /> : <p className="py-24 text-center text-muted">{m.list.empty}</p>}
-
-      {home.latest.length > 0 && (
-        <section className="mt-20">
-          <h2 className="mb-8 border-b border-ink pb-3 font-serif text-2xl font-bold">{m.list.latest}</h2>
-          <ArticleGrid articles={home.latest} locale={locale} emptyText={m.list.empty} />
+      {!lead && <p className="py-24 text-center text-muted">{m.list.empty}</p>}
+      {home.highlights.length > 0 && (
+        <section>
+          <SectionHeading>{m.list.highlights}</SectionHeading>
+          <div className="grid gap-x-8 gap-y-10 sm:grid-cols-2">
+            {home.highlights.map((a) => (
+              <HighlightCard key={a.id} article={a} locale={locale} />
+            ))}
+          </div>
         </section>
       )}
-
-      {home.sections.map((section) => (
-        <section key={section.category.id} className="mt-20">
-          <div className="mb-8 flex items-baseline justify-between border-b border-ink pb-3">
-            <h2 className="font-serif text-2xl font-bold">
-              <Link href={`/${locale}/category/${section.category.slug}`} className="hover:text-accent">
-                {section.category.name}
-              </Link>
-            </h2>
-            <Link href={`/${locale}/category/${section.category.slug}`} className="text-sm text-muted hover:text-accent">
-              {m.list.seeAll} →
-            </Link>
-          </div>
-          <ArticleGrid articles={section.items} locale={locale} emptyText={m.list.empty} />
-        </section>
-      ))}
     </PageShell>
   );
 }

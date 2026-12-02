@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
-import { ArticleCard } from "@/components/ArticleCard";
+import { HighlightCard } from "@/components/ArticleCard";
+import { SectionHeading } from "@/components/SectionHeading";
 import { ArticleView } from "@/components/ArticleView";
 import { PageShell } from "@/components/PageShell";
 import { getMessages, hasLocale, type Locale } from "@/lib/i18n";
@@ -57,16 +58,16 @@ export default async function ArticlePage({ params }: Props) {
   };
 
   return (
-    <PageShell locale={locale} alternates={article.alternates}>
+    <PageShell locale={locale} alternates={article.alternates} sidebar>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(structuredData)} />
       <ArticleView locale={locale} article={article} />
 
       {related.length > 0 && (
-        <section className="mx-auto mt-20 max-w-5xl">
-          <h2 className="mb-8 border-b border-ink pb-3 font-serif text-2xl font-bold">{m.article.related}</h2>
-          <div className="grid gap-8 sm:grid-cols-2">
+        <section className="mt-16">
+          <SectionHeading>{m.article.related}</SectionHeading>
+          <div className="grid gap-x-8 gap-y-10 sm:grid-cols-2">
             {related.map((a) => (
-              <ArticleCard key={a.id} article={a} locale={locale} variant="compact" />
+              <HighlightCard key={a.id} article={a} locale={locale} />
             ))}
           </div>
         </section>

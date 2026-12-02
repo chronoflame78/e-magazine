@@ -30,7 +30,10 @@
     "subcategories": "Subsections",
     "articlesBy": "Stories by {name}",
     "taggedWith": "Stories tagged “{name}”",
-    "pageOf": "Page {page} of {total}"
+    "pageOf": "Page {page} of {total}",
+    "highlights": "Highlights",
+    "featured": "Featured",
+    "section": "{name} section"
   },
   "pagination": {
     "label": "Pagination",

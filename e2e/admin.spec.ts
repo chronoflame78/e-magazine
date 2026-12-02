@@ -57,7 +57,7 @@ test("a wrong password is refused", async ({ page }) => {
 test("write a draft, preview it, publish it, and see it on the site immediately", async ({ page, request }) => {
   await signIn(page);
   await page.getByRole("link", { name: "New article" }).click();
-  await page.getByLabel("Category").selectOption({ label: "Văn hóa" });
+  await page.getByLabel("Category").selectOption({ label: "Văn hóa & Nghệ thuật › Văn hóa" });
   await page.getByRole("button", { name: "Choose…" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Đèn lồng phố cổ Hội An về đêm" }).click();
   await page.getByLabel("Title", { exact: true }).fill(TITLE);
@@ -146,4 +146,39 @@ test("archiving takes it off the site; signing out closes the admin", async ({ p
   await expect(page).toHaveURL(/\/admin\/login$/);
   await page.goto("/admin");
   await expect(page).toHaveURL(/\/admin\/login$/);
+});
+
+test("the editor's Video button embeds a YouTube video; links to other sites are refused", async ({ page }) => {
+  await signIn(page);
+  await page.getByRole("link", { name: "New article" }).click();
+  await page.getByLabel("Category").selectOption({ label: "Video" });
+  await page.getByLabel("Title", { exact: true }).fill(`${TITLE} video`);
+  await page.getByLabel("Slug (URL)").fill(`${slug}-video`);
+  await page.locator('[aria-label="Body (vi)"]').click();
+  const toolbar = page.getByRole("toolbar", { name: "Body (vi) formatting" });
+
+  // The button uses window.prompt/alert: answer them in order.
+  const answers: string[] = [];
+  const messages: string[] = [];
+  page.on("dialog", (d) => {
+    messages.push(d.message());
+    void (d.type() === "alert" ? d.accept() : d.accept(answers.shift() ?? ""));
+  });
+
+  // Another site: refused with a message, nothing inserted.
+  answers.push("https://vimeo.com/123456789");
+  await toolbar.getByRole("button", { name: "Video" }).click();
+  await expect.poll(() => messages.some((m) => m.includes("isn't a YouTube"))).toBe(true);
+  await expect(page.locator('[aria-label="Body (vi)"] figure.editor-video')).toHaveCount(0);
+
+  // A YouTube link, then a caption.
+  answers.push("https://youtu.be/B6ZkJ3MN6lg?si=abc", "Vịnh Hạ Long");
+  await toolbar.getByRole("button", { name: "Video" }).click();
+  await expect(page.locator('[aria-label="Body (vi)"] figure.editor-video')).toHaveCount(1);
+
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page).toHaveURL(/\/admin\/articles\/\d+\?saved=1$/);
+  await page.goto(`${page.url().replace(/\?saved=1$/, "")}/preview/vi`);
+  await expect(page.locator("figure.video iframe")).toHaveAttribute("src", "https://www.youtube-nocookie.com/embed/B6ZkJ3MN6lg");
+  await expect(page.locator("figure.video figcaption")).toHaveText("Vịnh Hạ Long");
 });

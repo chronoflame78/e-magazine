@@ -30,7 +30,10 @@
     "subcategories": "Chuyên mục con",
     "articlesBy": "Bài viết của {name}",
     "taggedWith": "Bài viết gắn thẻ “{name}”",
-    "pageOf": "Trang {page} / {total}"
+    "pageOf": "Trang {page} / {total}",
+    "highlights": "Nổi bật",
+    "featured": "Tiêu điểm",
+    "section": "Chuyên mục {name}"
   },
   "pagination": {
     "label": "Phân trang",

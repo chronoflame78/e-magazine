@@ -6,7 +6,35 @@
 import { EditorContent, Node, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { useState } from "react";
+import { youtubeId } from "@/lib/youtube";
 import { MediaPickerDialog } from "./MediaPicker";
+
+/**
+ * A YouTube video (reading-pages R13). The server renders the player from `videoId`
+ * alone (re-checked there); here it shows as the video's thumbnail.
+ */
+const YoutubeVideo = Node.create({
+  name: "youtube",
+  group: "block",
+  atom: true,
+  draggable: true,
+  selectable: true,
+  addAttributes() {
+    return { videoId: { default: null }, caption: { default: "" } };
+  },
+  parseHTML() {
+    return [{ tag: "figure[data-youtube-id]", getAttrs: (el) => ({ videoId: (el as HTMLElement).dataset.youtubeId ?? null, caption: (el as HTMLElement).dataset.caption ?? "" }) }];
+  },
+  renderHTML({ node }) {
+    const id = String(node.attrs.videoId ?? "");
+    return [
+      "figure",
+      { "data-youtube-id": id, "data-caption": node.attrs.caption, class: "editor-video" },
+      ["img", { src: `https://i.ytimg.com/vi/${encodeURIComponent(id)}/hqdefault.jpg`, alt: "" }],
+      ["figcaption", {}, `▶ YouTube${node.attrs.caption ? ` · ${node.attrs.caption}` : ""}`],
+    ];
+  },
+});
 
 /**
  * A photo from the library (media-library D6). Only `mediaId` matters to the server, which
@@ -56,6 +84,7 @@ export function RichTextEditor({ name, initial, label }: Props) {
         link: { openOnClick: false, autolink: true, defaultProtocol: "https", protocols: ["http", "https", "mailto"] },
       }),
       LibraryImage,
+      YoutubeVideo,
     ],
     content: (initial as object) ?? undefined,
     editorProps: {
@@ -88,6 +117,19 @@ export function RichTextEditor({ name, initial, label }: Props) {
     else editor.chain().focus().extendMarkRange("link").setLink({ href: href.trim() }).run();
   };
 
+  const addVideo = () => {
+    if (!editor) return;
+    const link = window.prompt("YouTube link (youtube.com/watch?v=…, youtu.be/…, or /shorts/…)");
+    if (link === null) return;
+    const videoId = youtubeId(link);
+    if (!videoId) {
+      window.alert("That isn't a YouTube video link.");
+      return;
+    }
+    const caption = window.prompt("Caption (optional)") ?? "";
+    editor.chain().focus().insertContent({ type: "youtube", attrs: { videoId, caption: caption.trim() } }).run();
+  };
+
   return (
     <div className="rounded border border-rule bg-white">
       <input type="hidden" name={name} value={json} />
@@ -104,6 +146,7 @@ export function RichTextEditor({ name, initial, label }: Props) {
             {button("Quote", editor.isActive("blockquote"), () => editor.chain().focus().toggleBlockquote().run(), "Quote")}
             {button("—", false, () => editor.chain().focus().setHorizontalRule().run(), "Divider")}
             {button("Image", false, () => setPicking(true), "Insert a photo from the library")}
+            {button("Video", false, addVideo, "Embed a YouTube video")}
             {button("↶", false, () => editor.chain().focus().undo().run(), "Undo")}
             {button("↷", false, () => editor.chain().focus().redo().run(), "Redo")}
           </>

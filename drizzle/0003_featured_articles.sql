@@ -1,0 +1,1 @@
+ALTER TABLE "articles" ADD COLUMN "featured_at" timestamp with time zone;

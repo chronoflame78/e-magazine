@@ -184,7 +184,8 @@ only in `pnpm preview`.
   rate-limited through the `admin_login_attempts` table.
 - Article HTML is **never parsed or accepted from the browser**: the server renders it
   from the Tiptap JSON with an allow-list (`src/lib/richtext/render.ts`). Adding a node
-  or mark means adding it there, with tests.
+  or mark means adding it there, with tests. Embeds trust only an id: `youtube` nodes
+  render an iframe from `www.youtube-nocookie.com/embed/<11-char id>` and nothing else.
 - Timestamps that queries compare with `now()` (like `published_at`) are set with the
   database clock (`sql` template `now()`), never the Worker's `new Date()`.
 - Saves invalidate with `updateTag` + `revalidatePath` for old **and** new values. The

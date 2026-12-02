@@ -189,3 +189,21 @@ describe.skipIf(!dbUp)("taxonomy", () => {
       expect(created.invalidate.tags).toEqual(expect.arrayContaining(["nav", `category:${created.id}`, `category:${f.other}`]));
     }));
 });
+
+describe.skipIf(!dbUp)("featured (reading-pages R15)", () => {
+  it("ticking sets featured_at once, re-saving keeps it, unticking clears it", () =>
+    inRollback(async (tx) => {
+      const f = await fixtures(tx);
+      const created = ok(await saveArticle(tx, input(f, { vi: tr("at-feat-vi") }, { featured: true }), "admin"));
+      const featuredAt = async () => (await tx.select().from(s.articles).where(eq(s.articles.id, created.id)))[0].featuredAt;
+      const first = await featuredAt();
+      expect(first).toBeInstanceOf(Date);
+
+      ok(await saveArticle(tx, input(f, { vi: tr("at-feat-vi") }, { id: created.id, featured: true }), "admin"));
+      expect(await featuredAt()).toEqual(first);
+
+      const r = ok(await saveArticle(tx, input(f, { vi: tr("at-feat-vi") }, { id: created.id, featured: false }), "admin"));
+      expect(await featuredAt()).toBeNull();
+      expect(r.invalidate.tags).toContain("home"); // the mosaic and sidebar live under "home"
+    }));
+});

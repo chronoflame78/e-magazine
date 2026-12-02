@@ -29,6 +29,19 @@ export const getHome = cache((locale: Locale) =>
   stored(["home", locale], ["home", `locale:${locale}`, "nav"], async () => q.getHome(await getDb(), locale)),
 );
 
+/**
+ * Menu with each section's newest articles (R6). Tagged "home" too, which every article
+ * save expires: a publish refreshes every page's menu (cost stated in the design).
+ */
+export const getMenu = cache((locale: Locale) =>
+  stored(["menu", locale], ["nav", "home", `locale:${locale}`], async () => q.getMenu(await getDb(), locale)),
+);
+
+/** Sidebar on home, article and listing pages (R8, R15). */
+export const getSidebar = cache((locale: Locale) =>
+  stored(["sidebar", locale], ["home", `locale:${locale}`], async () => q.getSidebar(await getDb(), locale)),
+);
+
 export type ArticlePage =
   | { kind: "article"; article: q.ArticleView; related: q.ArticleCard[] }
   | { kind: "redirect"; slug: string };
@@ -50,7 +63,7 @@ export const getArticlePage = cache(async (locale: Locale, slug: string): Promis
   const [article, related] = await Promise.all([
     stored(["article", locale, String(articleId)], tags, async () => q.getArticle(await getDb(), locale, articleId)),
     stored(["related", locale, String(articleId)], [`category:${categoryId}`], async () =>
-      q.listArticles(await getDb(), { locale, categoryId, excludeArticleId: articleId, limit: 4 }),
+      q.listArticles(await getDb(), { locale, categoryId, excludeArticleId: articleId, limit: 4, countTotal: false }),
     ),
   ]);
   return article ? { kind: "article", article, related: related.items } : null;

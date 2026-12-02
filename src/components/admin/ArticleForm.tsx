@@ -58,7 +58,16 @@ export function ArticleForm({ action, article, options, savedJustNow }: Props) {
           </select>
         </Field>
 
-        <MediaField name="heroMediaId" label="Hero image" initialId={article.heroMediaId} error={errors.heroMediaId} hint="Required to publish." />
+        <div className="space-y-3">
+          <MediaField name="heroMediaId" label="Hero image" initialId={article.heroMediaId} error={errors.heroMediaId} hint="Required to publish." />
+          <label className="flex items-start gap-2 text-sm">
+            <input type="checkbox" name="featured" defaultChecked={article.featured} className="mt-0.5" />
+            <span>
+              <span className="font-medium">Featured</span>
+              <span className="block text-xs text-muted">Leads the home page and appears in the sidebar on every page, newest featured first.</span>
+            </span>
+          </label>
+        </div>
 
         <Field label="Authors (in byline order)" name="authors">
           <ol className="space-y-1">

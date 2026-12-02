@@ -5,10 +5,11 @@ import { format, getMessages, hasLocale, type Locale } from "@/lib/i18n";
 import { assertPageExists, parsePageParam } from "@/lib/paging";
 import { getAuthorPage, getCategoryPage, getTagPage, type Alternates, type ArticleCard } from "@/lib/queries";
 import { pageMetadata } from "@/lib/seo";
-import { ArticleGrid } from "./ArticleCard";
+import { RowCard } from "./ArticleCard";
 import { MediaImage } from "./MediaImage";
 import { PageShell } from "./PageShell";
 import { Pagination, pagePath } from "./Pagination";
+import { SectionHeading } from "./SectionHeading";
 
 /** Category, author and tag pages share this shape: a heading, a grid, pagination. */
 export type ListingKind = "category" | "author" | "tag";
@@ -46,16 +47,19 @@ async function load(kind: ListingKind, params: ListingParams): Promise<Loaded> {
       intro: (
         <>
           {category.parent && (
-            <Link href={`/${locale}/category/${category.parent.slug}`} className="text-xs font-semibold uppercase tracking-[0.2em] text-accent hover:underline">
+            <Link href={`/${locale}/category/${category.parent.slug}`} className="mb-3 inline-block text-xs font-bold uppercase tracking-[0.15em] text-accent hover:underline">
               {category.parent.name}
             </Link>
           )}
-          <h1 className="mt-2 font-serif text-4xl font-bold sm:text-5xl">{category.name}</h1>
-          {category.description && <p className="mx-auto mt-4 max-w-2xl text-lg text-muted">{category.description}</p>}
+          <SectionHeading as="h1" size="lg">
+            {category.name}
+          </SectionHeading>
+          <p className="-mt-5 text-sm uppercase tracking-[0.2em] text-muted">{format(m.list.section, { name: category.name })}</p>
+          {category.description && <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-muted">{category.description}</p>}
           {category.children.length > 0 && (
-            <nav aria-label={m.list.subcategories} className="mt-6 flex flex-wrap justify-center gap-3 text-sm">
+            <nav aria-label={m.list.subcategories} className="mt-6 flex flex-wrap gap-2">
               {category.children.map((c) => (
-                <Link key={c.id} href={`/${locale}/category/${c.slug}`} className="rounded-full border border-rule px-4 py-1.5 hover:border-accent hover:text-accent">
+                <Link key={c.id} href={`/${locale}/category/${c.slug}`} className="bg-chip px-3 pb-1.5 pt-2 text-xs font-bold uppercase tracking-[0.12em] text-muted hover:bg-accent hover:text-paper">
                   {c.name}
                 </Link>
               ))}
@@ -77,10 +81,12 @@ async function load(kind: ListingKind, params: ListingParams): Promise<Loaded> {
       description: author.bio,
       intro: (
         <>
-          {author.avatar && <MediaImage image={author.avatar} sizes="96px" className="mx-auto mb-5 size-24 rounded-full object-cover" />}
-          <h1 className="font-serif text-4xl font-bold">{author.name}</h1>
-          {author.bio && <p className="mx-auto mt-4 max-w-2xl text-lg text-muted">{author.bio}</p>}
-          <h2 className="mt-10 text-xs font-semibold uppercase tracking-[0.2em] text-muted">{format(m.list.articlesBy, { name: author.name })}</h2>
+          {author.avatar && <MediaImage image={author.avatar} sizes="96px" className="mb-5 size-24 rounded-full object-cover" />}
+          <SectionHeading as="h1" size="lg">
+            {author.name}
+          </SectionHeading>
+          {author.bio && <p className="-mt-3 max-w-2xl text-[15px] leading-relaxed text-muted">{author.bio}</p>}
+          <h2 className="mt-8 text-xs font-bold uppercase tracking-[0.2em] text-muted">{format(m.list.articlesBy, { name: author.name })}</h2>
         </>
       ),
     };
@@ -94,7 +100,11 @@ async function load(kind: ListingKind, params: ListingParams): Promise<Loaded> {
     totalPages: assertPageExists(page, data.total),
     title: `#${tag.name}`,
     description: format(m.list.taggedWith, { name: tag.name }),
-    intro: <h1 className="font-serif text-4xl font-bold">{format(m.list.taggedWith, { name: tag.name })}</h1>,
+    intro: (
+      <SectionHeading as="h1" size="lg">
+        #{tag.name}
+      </SectionHeading>
+    ),
   };
 }
 
@@ -114,9 +124,17 @@ export async function Listing({ kind, params }: { kind: ListingKind; params: Lis
   const d = await load(kind, params);
   const m = getMessages(d.locale);
   return (
-    <PageShell locale={d.locale} alternates={d.alternates}>
-      <header className="mb-14 text-center">{d.intro}</header>
-      <ArticleGrid articles={d.items} locale={d.locale} emptyText={m.list.empty} />
+    <PageShell locale={d.locale} alternates={d.alternates} sidebar>
+      <header className="mb-10">{d.intro}</header>
+      {d.items.length === 0 ? (
+        <p className="py-12 text-muted">{m.list.empty}</p>
+      ) : (
+        <div className="space-y-8">
+          {d.items.map((a) => (
+            <RowCard key={a.id} article={a} locale={d.locale} />
+          ))}
+        </div>
+      )}
       <Pagination locale={d.locale} basePath={d.basePath} page={d.page} totalPages={d.totalPages} />
     </PageShell>
   );

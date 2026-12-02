@@ -3,6 +3,7 @@
 // Design: docs/features/admin/design.md (D7); images: docs/features/media-library/design.md (D6)
 // Relative import with extension: also loaded directly by Node (scripts/seed.ts).
 import { mediaPath, type MediaRef } from "../media-shared.ts";
+import { isYoutubeId, YOUTUBE_EMBED_BASE } from "../youtube.ts";
 
 export type RichTextNode = {
   type?: unknown;
@@ -45,6 +46,21 @@ export function collectImageIds(doc: unknown): number[] {
   };
   walk(doc as RichTextNode, 0);
   return ids;
+}
+
+/**
+ * A YouTube video (reading-pages R13): only the 11-character id is trusted, the host is
+ * ours, and the player loads lazily without cookies until the reader presses play.
+ */
+function renderYoutube(node: RichTextNode): string {
+  const id = node.attrs?.videoId;
+  if (!isYoutubeId(id)) return "";
+  const caption = typeof node.attrs?.caption === "string" ? node.attrs.caption.trim().slice(0, 300) : "";
+  return (
+    `<figure class="video"><iframe src="${YOUTUBE_EMBED_BASE}${id}" title="${escapeHtml(caption || "YouTube video")}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>` +
+    (caption ? `<figcaption>${escapeHtml(caption)}</figcaption>` : "") +
+    "</figure>"
+  );
 }
 
 function renderImage(image: BodyImage): string {
@@ -132,6 +148,8 @@ function renderNode(node: RichTextNode, depth: number, options: RenderOptions): 
       return "<br>";
     case "horizontalRule":
       return "<hr>";
+    case "youtube":
+      return renderYoutube(node);
     case "image": {
       // Everything comes from the database row; an unknown id renders nothing.
       const id = imageNodeId(node);

@@ -7,6 +7,11 @@ const remote = process.env.E2E_BASE_URL;
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
+  // The local preview is one Worker process: too many parallel cold renders queue up and
+  // time out. Three workers and a longer assertion timeout keep the run reliable.
+  workers: remote ? undefined : 3,
+  timeout: 60_000,
+  expect: { timeout: 15_000 },
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: "list",

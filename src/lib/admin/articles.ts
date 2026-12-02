@@ -52,14 +52,16 @@ export async function saveArticle(db: Queryable, input: ArticleInput, editor: st
         const [existing] = await tx.select().from(articles).where(eq(articles.id, articleId));
         if (!existing) throw new SaveError({ form: "This article no longer exists." });
         oldCategoryId = existing.categoryId;
+        // Featured keeps its original time while it stays ticked (database clock, like published_at).
+        const featuredAt = input.featured ? (existing.featuredAt ?? sql`now()`) : null;
         await tx
           .update(articles)
-          .set({ categoryId: input.categoryId, heroMediaId: input.heroMediaId, updatedBy: editor })
+          .set({ categoryId: input.categoryId, heroMediaId: input.heroMediaId, featuredAt, updatedBy: editor })
           .where(eq(articles.id, articleId));
       } else {
         const [created] = await tx
           .insert(articles)
-          .values({ categoryId: input.categoryId, heroMediaId: input.heroMediaId, createdBy: editor, updatedBy: editor })
+          .values({ categoryId: input.categoryId, heroMediaId: input.heroMediaId, featuredAt: input.featured ? sql`now()` : null, createdBy: editor, updatedBy: editor })
           .returning({ id: articles.id });
         articleId = created.id;
       }

@@ -19,6 +19,7 @@ export default async function NewArticlePage() {
           id: null,
           categoryId: null,
           heroMediaId: null,
+          featured: false,
           authorIds: [],
           tagIds: [],
           translations: {

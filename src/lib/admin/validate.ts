@@ -60,6 +60,8 @@ export type ArticleInput = {
   id: number | null;
   categoryId: number;
   heroMediaId: number | null;
+  /** "Featured" checkbox (reading-pages R15). */
+  featured?: boolean;
   authorIds: number[];
   tagIds: number[];
   translations: Partial<Record<Locale, TranslationInput>>;
@@ -124,7 +126,7 @@ export function parseArticleForm(form: FormData): Validated<ArticleInput> {
   if (Object.keys(errors).length > 0) return { ok: false, errors };
   return {
     ok: true,
-    value: { id: id(form, "id"), categoryId: categoryId!, heroMediaId, authorIds: ids(form, "authorIds"), tagIds: ids(form, "tagIds"), translations },
+    value: { id: id(form, "id"), categoryId: categoryId!, heroMediaId, featured: text(form, "featured") === "on", authorIds: ids(form, "authorIds"), tagIds: ids(form, "tagIds"), translations },
   };
 }
 

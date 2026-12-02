@@ -79,6 +79,8 @@ export type ListFilter = {
   offset?: number;
   /** false skips the count query when the total isn't needed (returns total: -1). */
   countTotal?: boolean;
+  /** Most recently featured first, then newest (reading-pages R15). */
+  featuredFirst?: boolean;
 };
 
 export async function listArticles(db: Queryable, filter: ListFilter): Promise<{ items: ArticleCard[]; total: number }> {
@@ -156,7 +158,7 @@ export async function listArticles(db: Queryable, filter: ListFilter): Promise<{
       // Alt text falls back to Vietnamese, which every photo has (media-library Q2).
       .leftJoin(defaultMediaText, and(eq(defaultMediaText.mediaId, media.id), eq(defaultMediaText.locale, "vi")))
       .where(where)
-      .orderBy(desc(t.publishedAt), desc(articles.id))
+      .orderBy(...(filter.featuredFirst ? [sql`${articles.featuredAt} desc nulls last`] : []), desc(t.publishedAt), desc(articles.id))
       .limit(limit)
       .offset(offset),
     filter.countTotal === false
@@ -435,11 +437,31 @@ export async function getTagBySlug(db: Queryable, locale: Locale, slug: string):
 // Home and sitemap
 // ---------------------------------------------------------------------------
 
+/** One home band: a top-level section and its newest articles (R7). */
+export type HomeBand = { category: Link & { id: number }; items: ArticleCard[] };
+
 export type HomeView = {
-  lead: ArticleCard | null;
-  latest: ArticleCard[];
-  sections: { category: Link & { id: number }; items: ArticleCard[] }[];
+  /** The 3 most recently featured (newest as fallback): the mosaic (R15). */
+  mosaic: ArticleCard[];
+  /** The 10 newest not in the mosaic: "Highlights" (R7). */
+  highlights: ArticleCard[];
+  bands: HomeBand[];
 };
+
+/** Mosaic size and sidebar size (R15): the sidebar shows the featured articles after the mosaic. */
+export const MOSAIC_SIZE = 3;
+export const SIDEBAR_SIZE = 5;
+const BAND_SIZE = 4;
+
+/** Newest articles per top-level section, as cards: two queries whatever the number of sections. */
+async function bandsFor(db: Queryable, locale: Locale, sections: { id: number; name: string; slug: string }[], perSection: number): Promise<HomeBand[]> {
+  const picks = await newestPerTopCategory(db, locale, perSection);
+  const { items: cards } = await listArticles(db, { locale, articleIds: picks.map((p) => p.id), limit: picks.length || 1, countTotal: false });
+  return sections.map((c) => {
+    const ids = new Set(picks.filter((p) => Number(p.topCategoryId) === c.id).map((p) => p.id));
+    return { category: { id: c.id, name: c.name, slug: c.slug }, items: cards.filter((a) => ids.has(a.id)) };
+  });
+}
 
 /** Ids of the newest published articles per top-level category (subcategories included), in one query. */
 export async function newestPerTopCategory(db: Queryable, locale: Locale, perCategory: number): Promise<{ id: number; topCategoryId: number }[]> {
@@ -459,20 +481,41 @@ export async function newestPerTopCategory(db: Queryable, locale: Locale, perCat
 }
 
 /**
- * Lead story, the next 12 newest, then 3 newest per top-level category (Q4).
- * A fixed number of queries whatever the number of categories, never more than 3 at
- * once: more concurrent queries than the client's `max` connections get pipelined,
- * which hangs through Hyperdrive in production (see src/db/client.ts).
+ * Home (R7, R15): mosaic, highlights, one band per section. A fixed number of queries
+ * whatever the number of sections, never more than 3 at once: more concurrent queries
+ * than the client's `max` connections get pipelined, which hangs through Hyperdrive in
+ * production (see src/db/client.ts and AGENTS.md).
  */
 export async function getHome(db: Queryable, locale: Locale): Promise<HomeView> {
-  const [{ items }, nav] = await Promise.all([listArticles(db, { locale, limit: 13, countTotal: false }), getNavCategories(db, locale)]);
-  const picks = await newestPerTopCategory(db, locale, 3);
-  const { items: cards } = await listArticles(db, { locale, articleIds: picks.map((p) => p.id), limit: picks.length || 1, countTotal: false });
-  const sections = nav.map((c) => {
-    const ids = new Set(picks.filter((p) => Number(p.topCategoryId) === c.id).map((p) => p.id));
-    return { category: { id: c.id, name: c.name, slug: c.slug }, items: cards.filter((a) => ids.has(a.id)) };
-  });
-  return { lead: items[0] ?? null, latest: items.slice(1), sections: sections.filter((s) => s.items.length > 0) };
+  const [featured, newest, nav] = await Promise.all([
+    listArticles(db, { locale, limit: MOSAIC_SIZE, featuredFirst: true, countTotal: false }),
+    listArticles(db, { locale, limit: MOSAIC_SIZE + 10, countTotal: false }),
+    getNavCategories(db, locale),
+  ]);
+  const mosaic = featured.items;
+  const inMosaic = new Set(mosaic.map((a) => a.id));
+  const bands = await bandsFor(db, locale, nav, BAND_SIZE);
+  return {
+    mosaic,
+    highlights: newest.items.filter((a) => !inMosaic.has(a.id)).slice(0, 10),
+    bands: bands.filter((b) => b.items.length > 0),
+  };
+}
+
+/** Sidebar (R8, R15): the featured articles after the mosaic's, newest as fallback. One query. */
+export async function getSidebar(db: Queryable, locale: Locale): Promise<ArticleCard[]> {
+  const { items } = await listArticles(db, { locale, limit: MOSAIC_SIZE + SIDEBAR_SIZE, featuredFirst: true, countTotal: false });
+  return items.slice(MOSAIC_SIZE);
+}
+
+/** A menu section: its subcategories and 3 newest articles for the dropdown panel (R5, R6). */
+export type MenuSection = NavCategory & { latest: ArticleCard[] };
+
+/** The menu, one query at a time (it renders beside other components' queries). */
+export async function getMenu(db: Queryable, locale: Locale): Promise<MenuSection[]> {
+  const nav = await getNavCategories(db, locale);
+  const bands = await bandsFor(db, locale, nav, 3);
+  return nav.map((c) => ({ ...c, latest: bands.find((b) => b.category.id === c.id)?.items ?? [] }));
 }
 
 export type SitemapEntry = { path: string; lastModified: string | null; alternates: Alternates };

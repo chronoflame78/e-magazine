@@ -190,5 +190,21 @@
     "credit": "Hoach Le Dinh / Wikimedia Commons, CC0",
     "source": "https://commons.wikimedia.org/wiki/File:M%C3%A3_P%C3%AD_L%C3%A8ng_Pass,_Vietnam.jpg",
     "license": "CC0"
+  },
+  "van-mieu-stelae": {
+    "width": 1600,
+    "height": 1067,
+    "sizeBytes": 266260,
+    "credit": "Daderot / Wikimedia Commons, CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Stelae_of_Doctors_-_Temple_of_Literature,_Hanoi_-_DSC04571.JPG",
+    "license": "CC0"
+  },
+  "den-ong-sao": {
+    "width": 1600,
+    "height": 1200,
+    "sizeBytes": 381740,
+    "credit": "Viethavvh / Wikimedia Commons, Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Den_ong_sao.JPG",
+    "license": "Public domain"
   }
 }

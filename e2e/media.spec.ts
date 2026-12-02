@@ -112,7 +112,7 @@ test("upload a photo in the library", async ({ page }) => {
 test("use it as hero and in the text, publish, and see both on the site", async ({ page, request }) => {
   await signIn(page);
   await page.getByRole("link", { name: "New article" }).click();
-  await page.getByLabel("Category").selectOption({ label: "Văn hóa" });
+  await page.getByLabel("Category").selectOption({ label: "Văn hóa & Nghệ thuật › Văn hóa" });
   await page.getByRole("button", { name: "Choose…" }).click();
   await page.getByRole("dialog").getByLabel("Search photos").fill(run);
   await page.getByRole("dialog").getByRole("button", { name: ALT_VI }).click();

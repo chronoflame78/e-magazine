@@ -3,7 +3,8 @@
 import { describe, expect, it } from "vitest";
 import * as s from "@/db/schema";
 import { dbUp, inRollback, type Tx } from "@/db/test-utils";
-import { getArticle, getCategoryBySlug, listArticles, lookupArticle, newestPerTopCategory } from "./public";
+import { eq } from "drizzle-orm";
+import { getArticle, getCategoryBySlug, getHome, getMenu, getSidebar, listArticles, lookupArticle, MOSAIC_SIZE, newestPerTopCategory } from "./public";
 
 type Publish = "published" | "draft" | "future";
 
@@ -196,5 +197,54 @@ describe.skipIf(!dbUp)("newestPerTopCategory (home sections)", () => {
 
       const en = await newestPerTopCategory(tx, "en", 3);
       expect(en.filter((p) => [parent, other].includes(Number(p.topCategoryId))).map((p) => p.id)).toEqual([o1]);
+    }));
+});
+
+describe.skipIf(!dbUp)("featured articles (reading-pages R15)", () => {
+  it("puts the most recently featured first, then the newest; the sidebar takes the ones after the mosaic", () =>
+    inRollback(async (tx) => {
+      await tx.update(s.articles).set({ featuredAt: null }); // ignore the seed data's featured articles (rolled back)
+      const cat = await category(tx, "feat");
+      // Minutes ago: published (not in the future) and newer than the seed data.
+      const day = (d: number) => new Date(Date.now() - (100 - d) * 60_000);
+      const made: number[] = [];
+      for (let d = 1; d <= 10; d++) made.push(await article(tx, cat, `feat${d}`, { vi: "published" }, day(d)));
+      const draftFeatured = await article(tx, cat, "featdraft", { vi: "draft" });
+      // Featured: article 2 (most recently), then 5; and a draft, which must never show.
+      await tx.update(s.articles).set({ featuredAt: day(20) }).where(eq(s.articles.id, made[1]));
+      await tx.update(s.articles).set({ featuredAt: day(19) }).where(eq(s.articles.id, made[4]));
+      await tx.update(s.articles).set({ featuredAt: day(21) }).where(eq(s.articles.id, draftFeatured));
+
+      const list = await listArticles(tx, { locale: "vi", limit: 4, featuredFirst: true, countTotal: false });
+      expect(ids(list)).toEqual([made[1], made[4], made[9], made[8]]); // featured, then newest
+      expect(list.total).toBe(-1);
+
+      const home = await getHome(tx, "vi");
+      expect(home.mosaic.map((a) => a.id)).toEqual([made[1], made[4], made[9]]);
+      expect(home.highlights.map((a) => a.id)).not.toContain(made[1]); // no repeats of the mosaic
+      expect(home.highlights[0].id).toBe(made[8]);
+
+      const sidebar = await getSidebar(tx, "vi");
+      expect(sidebar.map((a) => a.id)).toEqual([made[8], made[7], made[6], made[5], made[3]]);
+      expect(MOSAIC_SIZE).toBe(3);
+    }));
+});
+
+describe.skipIf(!dbUp)("getMenu (reading-pages R5, R6)", () => {
+  it("lists each section's subcategories and its 3 newest articles, subcategories included", () =>
+    inRollback(async (tx) => {
+      const parent = await category(tx, "menu-parent");
+      const child = await category(tx, "menu-child", parent);
+      const day = (d: number) => new Date(Date.now() - (100 - d) * 60_000);
+      const a1 = await article(tx, parent, "menu1", { vi: "published" }, day(1));
+      const a2 = await article(tx, child, "menu2", { vi: "published" }, day(2));
+      const a3 = await article(tx, child, "menu3", { vi: "published" }, day(3));
+      const a4 = await article(tx, parent, "menu4", { vi: "published" }, day(4));
+      await article(tx, child, "menudraft", { vi: "draft" });
+
+      const section = (await getMenu(tx, "vi")).find((m) => m.id === parent)!;
+      expect(section.children.map((c) => c.id)).toEqual([child]);
+      expect(section.latest.map((a) => a.id)).toEqual([a4, a3, a2]);
+      expect(section.latest.map((a) => a.id)).not.toContain(a1);
     }));
 });

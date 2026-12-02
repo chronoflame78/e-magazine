@@ -1,23 +1,25 @@
 import Link from "next/link";
 import { getMessages, type Locale } from "@/lib/i18n";
-import { getNavCategories, type Alternates } from "@/lib/queries";
+import { getMenu, type Alternates } from "@/lib/queries";
+import { MenuCard } from "./ArticleCard";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 
 /**
- * Rendered by each page (not the layout) because the language switcher needs to know
- * the current page's URL in the other language.
+ * Masthead and the ochre menu bar (reading-pages R2, R5). Hovering or tabbing into a
+ * section opens its panel (subcategories + 3 newest articles) with CSS only.
+ * Rendered by each page (not the layout): the language switcher needs the page's URLs.
  */
 export async function SiteHeader({ locale, alternates }: { locale: Locale; alternates: Alternates }) {
   const m = getMessages(locale);
-  const nav = await getNavCategories(locale);
+  const menu = await getMenu(locale);
+  const link = "block px-3 py-3 text-[15px] font-bold uppercase tracking-[0.06em] text-white/95 hover:bg-accent-dark hover:text-white";
 
   return (
-    <header className="border-b border-rule">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:bg-paper focus:p-2">
+    <header>
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-paper focus:p-2">
         {m.nav.skipToContent}
       </a>
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 pt-5 sm:px-8">
-        <p className="hidden text-xs uppercase tracking-[0.2em] text-muted sm:block">{m.site.tagline}</p>
+      <div className="mx-auto flex max-w-[1140px] items-center justify-end gap-4 px-5 pt-4 xl:px-0">
         <LanguageSwitcher
           locale={locale}
           alternates={alternates}
@@ -25,56 +27,99 @@ export async function SiteHeader({ locale, alternates }: { locale: Locale; alter
           unavailableLabel={m.switcher.unavailable}
         />
       </div>
-      <div className="mx-auto max-w-6xl px-5 py-6 text-center sm:px-8">
-        <Link href={`/${locale}`} className="font-serif text-4xl font-bold tracking-tight sm:text-5xl">
-          {m.site.name}
+
+      {/* Masthead: our own wordmark, in the reference's spirit (R2) */}
+      <div className="mx-auto max-w-[1140px] px-5 pb-7 pt-5 sm:pt-8 xl:px-0">
+        <Link href={`/${locale}`} className="inline-block text-accent">
+          <span className="block text-[52px] font-bold leading-[0.9] tracking-[-0.02em] sm:text-[96px] lg:text-[128px]">{m.site.name}</span>
+          <span className="mt-3 block pl-1 text-[13px] font-semibold uppercase tracking-[0.22em] text-accent-dark sm:text-base">{m.site.description}</span>
         </Link>
       </div>
-      <nav aria-label={m.nav.menu} className="border-t border-rule">
-        {/* Mobile: native disclosure, no JavaScript */}
-        <details className="group mx-auto max-w-6xl px-5 sm:hidden">
-          <summary className="cursor-pointer list-none py-3 text-sm font-medium uppercase tracking-wider">
-            {m.nav.menu} <span className="inline-block transition group-open:rotate-180">▾</span>
-          </summary>
-          <ul className="space-y-3 pb-4">
-            {nav.map((c) => (
-              <li key={c.id}>
-                <Link href={`/${locale}/category/${c.slug}`} className="font-medium">
+
+      <nav aria-label={m.nav.menu} className="sticky top-0 z-30 bg-paper/0">
+        <div className="relative mx-auto max-w-[1140px] bg-accent xl:px-0">
+          {/* Mobile: native disclosure, no JavaScript */}
+          <details className="group md:hidden">
+            <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-[15px] font-bold uppercase tracking-[0.06em] text-white">
+              {m.nav.menu} <span className="transition group-open:rotate-180">▾</span>
+            </summary>
+            <ul className="space-y-1 bg-paper px-4 pb-5 pt-2 shadow-lg">
+              <li>
+                <Link href={`/${locale}`} className="block py-2 font-bold uppercase tracking-[0.08em]">
+                  {m.nav.home}
+                </Link>
+              </li>
+              {menu.map((c) => (
+                <li key={c.id}>
+                  <Link href={`/${locale}/category/${c.slug}`} className="block py-2 font-bold uppercase tracking-[0.08em]">
+                    {c.name}
+                  </Link>
+                  {c.children.length > 0 && (
+                    <ul className="mb-2 grid grid-cols-2 gap-x-4 gap-y-1 pl-3 text-sm text-muted">
+                      {c.children.map((child) => (
+                        <li key={child.id}>
+                          <Link href={`/${locale}/category/${child.slug}`} className="block py-1 hover:text-accent">
+                            {child.name}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </details>
+
+          {/* Desktop: the bar with a panel per section */}
+          <ul className="hidden flex-wrap items-stretch px-1 md:flex">
+            <li>
+              <Link href={`/${locale}`} className={link}>
+                {m.nav.home}
+              </Link>
+            </li>
+            {menu.map((c) => (
+              <li key={c.id} className="group">
+                <Link href={`/${locale}/category/${c.slug}`} className={`${link} group-hover:bg-[#d39a3d] group-focus-within:bg-[#d39a3d]`}>
                   {c.name}
                 </Link>
-                {c.children.length > 0 && (
-                  <ul className="mt-2 space-y-2 pl-4 text-sm text-muted">
-                    {c.children.map((child) => (
-                      <li key={child.id}>
-                        <Link href={`/${locale}/category/${child.slug}`}>{child.name}</Link>
-                      </li>
-                    ))}
-                  </ul>
+                {(c.children.length > 0 || c.latest.length > 0) && (
+                  <div className="invisible absolute inset-x-0 top-full z-40 grid bg-[#f0f0f0] opacity-0 shadow-xl transition group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100 lg:grid-cols-[260px_1fr]">
+                    {c.children.length > 0 ? (
+                      <ul className="flex flex-col justify-center gap-1 bg-[#e6e6e6] px-6 py-8 text-center">
+                        {c.children.map((child) => (
+                          <li key={child.id}>
+                            <Link href={`/${locale}/category/${child.slug}`} className="block py-2 text-sm font-bold uppercase tracking-[0.08em] text-ink hover:text-accent">
+                              {child.name}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <div className="hidden bg-[#e6e6e6] lg:block" />
+                    )}
+                    <div className="px-8 py-8">
+                      <div className="mb-6 flex items-baseline justify-between">
+                        <p className="text-3xl font-normal uppercase tracking-[0.2em] text-ink">{c.name}</p>
+                        <Link href={`/${locale}/category/${c.slug}`} className="text-xs uppercase tracking-[0.15em] text-ink hover:text-accent">
+                          {m.list.seeAll}
+                        </Link>
+                      </div>
+                      {c.latest.length > 0 ? (
+                        <div className="grid grid-cols-3 gap-6">
+                          {c.latest.map((a) => (
+                            <MenuCard key={a.id} article={a} locale={locale} />
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="text-sm text-muted">{m.list.empty}</p>
+                      )}
+                    </div>
+                  </div>
                 )}
               </li>
             ))}
           </ul>
-        </details>
-        <ul className="mx-auto hidden max-w-6xl justify-center gap-8 px-8 py-3 text-sm font-medium uppercase tracking-wider sm:flex">
-          {nav.map((c) => (
-            <li key={c.id} className="group relative">
-              <Link href={`/${locale}/category/${c.slug}`} className="hover:text-accent">
-                {c.name}
-              </Link>
-              {c.children.length > 0 && (
-                <ul className="invisible absolute left-1/2 top-full z-10 mt-3 min-w-48 -translate-x-1/2 border border-rule bg-paper p-3 text-left normal-case tracking-normal opacity-0 shadow-sm transition group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
-                  {c.children.map((child) => (
-                    <li key={child.id}>
-                      <Link href={`/${locale}/category/${child.slug}`} className="block px-2 py-1.5 hover:text-accent">
-                        {child.name}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </li>
-          ))}
-        </ul>
+        </div>
       </nav>
     </header>
   );

@@ -27,6 +27,158 @@ curation (featured stories), RSS, the writable page cache and deployment.
 
 ---
 
+## Revision 2026-12-02: magazine layout and categories modelled on vietnamheritage.com.vn
+
+Status: **approved** 2026-12-02 (Q1: option b, a Featured checkbox; Q2: YouTube embeds; Q3:
+Josefin Sans everywhere). Replaces D15 (visual direction) and Q4's home layout, and
+changes the category tree. Everything else above still holds.
+
+You asked for a UI closer to https://vietnamheritage.com.vn/ with the same categories.
+What the reference does (checked 2026-12-02 with screenshots and computed styles):
+
+- **Masthead**: a very large wordmark, left-aligned to the content width, tagline under it.
+- **Menu**: a full-width ochre bar (≈ `#A87426`), white bold uppercase links with 1px
+  letter-spacing; hovering a section opens a panel: subcategories on the left, its 3
+  newest articles on the right with a "See all" link.
+- **Type**: Josefin Sans everywhere; headings uppercase with wide letter-spacing (page
+  titles 38px / 5px spacing, card titles 14–24px / 3px), section headings followed by a
+  thick black rule (`TRAVEL ━━━━━━━`).
+- **Home**: a mosaic (one big feature, two stacked), then "Highlights" (2-column cards:
+  photo, ochre uppercase title, excerpt, grey category chips) with a right sidebar
+  ("Trending"), then one band per section, each in a different layout: a row of photo
+  tiles with white titles over the image, two large tiles, a row of cards, a mosaic.
+- **Article**: content column (big photo, uppercase title, date, chips, body) + the same
+  sidebar.
+- **Category**: uppercase title with rule, then rows (photo left, title + excerpt right)
+  + sidebar.
+- **Footer**: near-black (`#10100F`), wordmark, links.
+- Also there (not copied): banner ads, Facebook widget, like counters, search.
+
+### Decisions
+
+| # | Decision | Reason |
+|---|---|---|
+| R1 | **Same section structure as the reference**, in both languages (table below). Top level: Travel, History & Books, Food, Photography, Videos, Arts & Culture, What's on, plus "Home" in the menu. Two levels, as the content model allows. | Your request. |
+| R2 | **Our own name and mark stay**: "E-Magazine" set as a large ochre wordmark in the same spirit, not their logo, name or tagline. No ads, no Facebook widget. | Copying another publication's branding would make the site look like theirs; ads are out of scope. |
+| R3 | **Josefin Sans everywhere, article body included** (Q3 answer), via `next/font` (Google Fonts, OFL, Vietnamese subset, self-hosted). Body text at 17px with 1.8 line height to offset Josefin's small x-height. Noto Serif and Be Vietnam Pro are dropped. | Your choice: same font as the reference. |
+| R4 | **Palette**: white page, ochre accent `#A87426` (menu bar, card titles, links), near-black text `#161616`, grey chips `#EEEEEE`, footer `#10100F`. | Measured from the reference. |
+| R5 | **Mega menu**: subcategories + the section's 3 newest articles, CSS-only (`:hover`/`:focus-within`), no client JavaScript. On mobile the existing `<details>` menu lists sections and subcategories (no article previews). | Same behaviour; nothing added to the browser bundle (D16 holds). |
+| R6 | **Menu data is one cached entry per locale** (top categories, subcategories, 3 newest per section via `newestPerTopCategory` + one card query; never more than 3 queries at once). Tagged `nav` **and `home`**. **Cost:** every article save already expires `home`, so a publish now also expires every cached page (they all show the menu); each re-renders on its next view (~33–60 ms CPU, measured). Fine at our volume. The alternative (subcategories only, no article previews) avoids that. | Keeps the reference's menu; the cost is stated, and dropping the previews is a one-line change. |
+| R7 | **Home**: (1) mosaic of the 3 newest articles; (2) "Highlights": the next 10 newest, 2-column cards + sidebar; (3) one band per top-level section with articles, cycling through four band layouts (tile row, two large tiles, card row, mosaic). No pagination on home (as Q4). Same fixed query count whatever the number of sections (rule in `AGENTS.md`). | The reference's structure with our data. |
+| R8 | **Sidebar** (home, article, category): "Featured" list of 5 thumbnails + titles. See Q1 for what goes in it. | The reference's "Trending" needs view counts, which we don't collect. |
+| R9 | **Article page**: two columns on desktop (content ≈ 2/3, sidebar 1/3), full-width hero photo in the content column, uppercase Josefin title, date, author, category chips; body in serif (R3); tags, related stories below. Mobile: one column, sidebar after the article. | Matches the reference; keeps our captions/credits under photos. |
+| R10 | **Category page**: uppercase title with rule, description, subcategory links, then rows (photo left, title/excerpt right) + sidebar, 12 per page (D7 unchanged). Author and tag pages use the same list. | Matches the reference. |
+| R11 | **Card chips** show the category (linked). No like counter. | Their chips are categories/tags; likes need storage. |
+| R13 | **YouTube embeds** (Q2 answer): a new `youtube` node in the editor ("Video" button → paste a YouTube link) and in the allow-list renderer. The node stores only `videoId` and an optional caption. The **editor parses the link, and the server re-checks the id** against `^[A-Za-z0-9_-]{11}$`; anything else renders nothing. Output: `<figure class="video"><iframe src="https://www.youtube-nocookie.com/embed/<id>" title="<caption or 'YouTube video'>" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe><figcaption>…</figcaption></figure>`, 16:9. The host is fixed in our code; the browser never supplies a URL. | Same "safe by construction" rule as images (admin D7, media D6). `youtube-nocookie.com` sets no cookies until the reader presses play; `loading="lazy"` keeps the player's ~0.5 MB off the page until it scrolls into view. |
+| R14 | **Video articles** are ordinary articles in the Videos section with one or more embeds; they still need a hero photo to publish (the card and Open Graph image). | No schema change; cards and sharing work as for any article. |
+| R15 | **"Featured" checkbox** on the article form (shared across languages). New column `articles.featured_at timestamptz null`: set to the database's `now()` when the box is ticked (kept if it was already featured), cleared when unticked. **Home mosaic** = the 3 most recently featured articles with a published translation in the page's language; **sidebar** = the next 5 featured. Both fall back to the newest articles when fewer are featured, so they're never empty. Changing it invalidates `home` (which every page carries, R6). Migration adds a nullable column: safe before deploy. | Q1 answer: you choose what leads. |
+| R12 | **Seed data re-filed** into the new tree, plus new articles so every top-level section has content: History & Books (Temple of Literature), What's on (Mid-Autumn lanterns on Hàng Mã), Photography (a photo essay built from existing photos), and Videos: two articles embedding real, publicly embeddable YouTube videos about Vietnamese heritage, checked through YouTube's public oEmbed endpoint before use. Food subcategories other than Vietnamese, Street Food and Drinks start empty (their pages show the empty state). 2–3 more Commons photos, credited as before. | Every menu item leads somewhere real. |
+
+### Categories (R1)
+
+| Top level (vi / en) | Slugs (vi / en) | Subcategories (vi / en, slugs) |
+|---|---|---|
+| Du lịch / Travel | `du-lich` / `travel` | Miền Bắc / North Vietnam (`mien-bac` / `north-vietnam`), Miền Trung / Central Region (`mien-trung` / `central-region`), Miền Nam / South Vietnam (`mien-nam` / `south-vietnam`), Ngoài Việt Nam / Beyond (`ngoai-viet-nam` / `beyond`) |
+| Lịch sử & Sách / History & Books | `lich-su-sach` / `history-books` | — |
+| Ẩm thực / Food | `am-thuc` / `food` | Món Việt / Vietnamese Cuisine (`mon-viet` / `vietnamese-cuisine`), Món Nhật / Japanese Cuisine (`mon-nhat` / `japanese-cuisine`), Món Hàn / Korean (`mon-han` / `korean`), Món Thái / Thai (`mon-thai` / `thai`), Món Hoa / Chinese (`mon-hoa` / `chinese`), Ẩm thực đường phố / Street Food (`am-thuc-duong-pho` / `street-food`), Đồ uống / Drinks (`do-uong` / `drinks`) |
+| Nhiếp ảnh / Photography | `nhiep-anh` / `photography` | — |
+| Video / Videos | `video` / `videos` | — |
+| Văn hóa & Nghệ thuật / Arts & Culture | `van-hoa-nghe-thuat` / `arts-and-culture` | Mỹ thuật / Art (`my-thuat` / `art`), Kiến trúc / Architecture (`kien-truc` / `architecture`), Thủ công / Craft (`thu-cong` / `craft`), Văn hóa / Culture (`van-hoa` / `culture`), Âm nhạc / Music (`am-nhac` / `music`), Con người / People (`con-nguoi` / `people`), Bảo tàng / Museums (`bao-tang` / `museums`) |
+| Sự kiện / What's on | `su-kien` / `whats-on` | — |
+
+The "Street food" **tag** is removed (it duplicates the subcategory).
+
+### Open questions
+
+**Q1. Sidebar and home mosaic: answered** (option b, a Featured checkbox): R15.
+
+**Q2. Videos: answered** (add YouTube embeds): R13, R14.
+
+**Q3. Article body font: answered** (same font as the reference): R3.
+
+### Implementation notes (2026-12-02)
+
+Implemented and verified locally: 159 Vitest tests, 25 Playwright tests (4 new layout
+tests, 1 new editor-video test) against `pnpm preview`. Checked by screenshots at desktop
+and phone widths. No new dependency; the font is a static asset.
+
+- **Featured** is R15 as designed; the seed features 9 articles (featured_at = publish date).
+- **Home bands** with one article show a single wide tile; with two, two large tiles.
+- **The top strip** holds only the language switcher (the tagline sits under the wordmark).
+- **Seed**: 25 categories, 27 articles (21 re-filed + Temple of Literature, Mid-Autumn on
+  Hàng Mã, a photo essay, two video articles), 26 photos (2 new from Commons). Videos:
+  "Ha Long Bay – UNESCO World Heritage Site" (World Heritage Journey, `B6ZkJ3MN6lg`) and
+  "Tourism keeps Vietnam's ancient water puppets afloat" (AFP News Agency, `HLsyXkjMNHI`),
+  both checked embeddable through YouTube's oEmbed endpoint.
+- **Playwright runs 3 workers locally** with a 15 s assertion timeout: uncached renders now
+  include the menu and sidebar, and six parallel workers queued up on the single local
+  Worker process (timeouts, once a crashed `wrangler dev`).
+- **Not yet verified**: production CPU per render with the menu and sidebar; the manual
+  checks below.
+
+### What this breaks / changes
+
+- **Category URLs**: `/{vi,en}/category/...` slugs change for Food/Culture/Arts
+  (`van-hoa` becomes a subcategory of `van-hoa-nghe-thuat`, `nghe-thuat` disappears,
+  `northern-vietnam` → `north-vietnam`, `southern-vietnam` → `south-vietnam`). Only sample
+  data uses them and the site is hidden from search engines, so no redirects.
+- **Re-seed needed** locally and in production (wipes production content again).
+- **Caching**: R6 (every publish expires all pages).
+- **e2e**: tests that pick "Văn hóa" in the admin (now a subcategory) and any selectors on
+  the current header/cards are updated. The Travel pagination fixture (13 articles) stays.
+- **Admin**: unchanged (its own layout).
+
+### Files
+
+| File | Status | Change |
+|---|---|---|
+| `src/lib/fonts.ts` | changed | Josefin Sans (400/700, latin + vietnamese), Noto Serif; Be Vietnam Pro removed |
+| `src/app/globals.css` | changed | palette (R4), heading styles, article body |
+| `src/app/[locale]/layout.tsx`, `src/components/SiteHeader.tsx`, `SiteFooter.tsx` | changed/new | masthead, ochre menu with CSS mega panels (R5), dark footer |
+| `src/components/home/*` | new | mosaic, highlights grid, four band layouts (R7) |
+| `src/components/Sidebar.tsx`, `ArticleCard.tsx`, `ArticleRow.tsx`, `SectionHeading.tsx` | new/changed | sidebar (R8), card + row variants, ruled headings |
+| `src/components/ArticleView.tsx`, `Listing.tsx` | changed | two-column article (R9), list rows (R10) |
+| `src/lib/queries/public.ts`, `index.ts` | changed | `getMenu` (R6), `getSidebar` (Q1), home returns 3 + 10 + bands |
+| `src/db/schema.ts`, `drizzle/0003_*.sql` | changed/new | `articles.featured_at` (R15) |
+| `src/lib/admin/validate.ts`, `articles.ts`, `queries.ts`, `ArticleForm.tsx` | changed | Featured checkbox (R15) |
+| `scripts/seed-content.ts`, `scripts/seed-media/` | changed | new tree, re-filed and new articles, 2–3 photos (R12) |
+| `src/lib/richtext/render.ts`, `render.test.ts` | changed | `youtube` node (R13) |
+| `src/lib/youtube.ts` | new | `youtubeId(link)`: link → id (used by the editor; pure, tested) |
+| `src/components/admin/RichTextEditor.tsx` | changed | `youtube` node + "Video" button |
+| `src/messages/{vi,en}.json` | changed | "Highlights", "Featured", "See all", menu labels |
+| `e2e/*.spec.ts` | changed | selectors and category labels |
+
+### Runtime and performance
+
+- No new server dependency; fonts are static assets. Expect the Worker size to stay
+  ≈ 8.3 MiB.
+- Uncached page renders do a little more (menu + sidebar come from cached entries, so
+  usually no extra queries). Every page stays at ≤ 3 concurrent queries.
+- No client JavaScript added (mega menu is CSS).
+
+### Tests
+
+- Vitest, renderer: the `youtube` node renders only for a valid 11-character id, always to
+  `www.youtube-nocookie.com/embed/`; ids with `/`, `?`, `"`, `javascript:`, extra length,
+  or attributes like `src`/`host` are ignored; caption escaped. Editor link parsing
+  (`youtu.be/<id>`, `youtube.com/watch?v=<id>`, `/shorts/<id>`, `/embed/<id>`).
+- Vitest: featured: ticking sets `featured_at` once (re-saving keeps it), unticking clears it;
+  mosaic/sidebar pick featured first and fall back to newest, only published translations.
+- Vitest: `getMenu` (subcategories in position order, 3 newest per section, drafts
+  excluded), `getSidebar`, home band data.
+- Playwright: menu shows the seven sections and a section's subcategories; each section
+  link opens its category page; article page shows the sidebar; existing reading, admin
+  and media tests pass with updated selectors.
+
+### Manual checks
+
+- Desktop and mobile look and feel compared side by side with the reference.
+- Mega menu usable with keyboard (Tab opens the panel via `:focus-within`).
+- Vietnamese diacritics in uppercase Josefin Sans headings (stacked marks like "Ộ", "Ẩ")
+  render cleanly at all sizes.
+
+---
+
 ## Decisions & open questions
 
 ### Decisions

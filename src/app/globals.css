@@ -1,19 +1,23 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
-/* Clean editorial look (reading-pages design D15). Fonts come from next/font in the layout. */
+/* Magazine look modelled on vietnamheritage.com.vn (reading-pages R3, R4). One typeface,
+   Josefin Sans, for everything; `font-serif` maps to it too so older classes keep working. */
 @theme inline {
-  --font-serif: var(--font-noto-serif), Georgia, "Times New Roman", serif;
-  --font-sans: var(--font-be-vietnam), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: var(--font-josefin), "Segoe UI", system-ui, sans-serif;
+  --font-serif: var(--font-josefin), "Segoe UI", system-ui, sans-serif;
 }
 
 @theme {
-  --color-paper: #faf8f4;
-  --color-ink: #1c1917;
-  --color-muted: #6b625a;
-  --color-rule: #e5dfd5;
-  --color-accent: #9a3412;
-  --color-accent-soft: #f5e9df;
+  --color-paper: #ffffff;
+  --color-ink: #161616;
+  --color-muted: #484848;
+  --color-rule: #e2e2e2;
+  --color-accent: #a87426;
+  --color-accent-dark: #8a5d1c;
+  --color-accent-soft: #f4ecdf;
+  --color-chip: #eeeeee;
+  --color-night: #10100f;
 }
 
 html {
@@ -27,27 +31,26 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* Long-form article body */
+/* Long-form article body: Josefin's small x-height needs a larger size and open leading (R3). */
 .article-body {
   --tw-prose-body: var(--color-ink);
   --tw-prose-headings: var(--color-ink);
   --tw-prose-links: var(--color-accent);
-  --tw-prose-quotes: var(--color-ink);
+  --tw-prose-quotes: var(--color-muted);
   --tw-prose-quote-borders: var(--color-accent);
   --tw-prose-captions: var(--color-muted);
+  font-size: 1.0625rem;
+  line-height: 1.8;
 }
 
-.article-body :where(h2, h3, blockquote) {
-  font-family: var(--font-serif);
+.article-body :where(h2, h3) {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
 }
 
-.article-body > p:first-of-type::first-letter {
-  float: left;
-  font-family: var(--font-serif);
-  font-size: 3.6em;
-  line-height: 0.85;
-  padding: 0.08em 0.1em 0 0;
-  color: var(--color-accent);
+.article-body :where(blockquote) {
+  font-style: italic;
+  font-weight: 400;
 }
 
 /* Body images (media-library D12): as wide as the text column, caption underneath. */
@@ -64,5 +67,24 @@ body {
 
 /* The same photo in the admin editor: selectable as one block. */
 .article-body figure.editor-image.ProseMirror-selectednode {
+  outline: 3px solid var(--color-accent);
+}
+
+/* YouTube embeds (reading-pages R13): 16:9, full column width. */
+.article-body figure.video iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  height: auto;
+  border: 0;
+}
+
+.article-body figure.editor-video img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.article-body figure.editor-video.ProseMirror-selectednode {
   outline: 3px solid var(--color-accent);
 }

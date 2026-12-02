@@ -128,6 +128,7 @@ await db.transaction(async (tx) => {
       if (typeof b === "string") return p(b);
       if ("h2" in b) return { type: "heading", attrs: { level: 2 }, content: [{ type: "text", text: b.h2 }] };
       if ("quote" in b) return { type: "blockquote", content: [p(b.quote)] };
+      if ("youtube" in b) return { type: "youtube", attrs: { videoId: b.youtube, caption: b.caption ?? "" } };
       return { type: "image", attrs: { mediaId: mediaIds[b.image], src: `/media/seed/${b.image}/960`, alt: c.photos[b.image][locale][0] } };
     }),
   });
@@ -135,7 +136,13 @@ await db.transaction(async (tx) => {
   for (const a of [...c.articles, c.draft]) {
     const [row] = await tx
       .insert(s.articles)
-      .values({ categoryId: categoryIds[a.category], heroMediaId: a.hero ? mediaIds[a.hero] : null, createdBy: SEEDER, updatedBy: SEEDER })
+      .values({
+        categoryId: categoryIds[a.category],
+        heroMediaId: a.hero ? mediaIds[a.hero] : null,
+        featuredAt: a.featured ? new Date(a.publishedAt) : null,
+        createdBy: SEEDER,
+        updatedBy: SEEDER,
+      })
       .returning({ id: s.articles.id });
     const names = a.authors.map((k) => authorNames[k]).join(", ");
     for (const locale of ["vi", "en"] as const) {
