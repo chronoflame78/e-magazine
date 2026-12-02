@@ -33,6 +33,10 @@ The project must run on the Workers Free plan. Every decision answers to these l
   33–60 ms; fresh instance (startup) 100–211 ms. No request was cut off. **Decision: stay
   on the Free plan** and accept occasional over-limit renders, watching the dashboard
   for error 1102. Admin requests always render, so keep their server work minimal.
+- **After the magazine redesign (same day):** pages are 105–156 KB and even cached hits
+  take 11–22 ms CPU (uncached 340–760 ms), mostly because of the menu panels. Accepted for
+  now; known issue with fixes in `docs/features/reading-pages/design.md` (Observed
+  Technical Debt 4). Don't make pages bigger without measuring.
 - **CPU is the budget that matters.** Anything that renders on a request (admin
   pages, uncached page renders) must stay well under 10 ms. Heavy work goes in the
   browser (the rich-text editor) or happens once at save time (HTML sanitizing).

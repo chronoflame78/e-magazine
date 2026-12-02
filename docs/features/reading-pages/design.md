@@ -373,3 +373,23 @@ flowchart LR
    remember the choice. Minor; a server-side redirect endpoint would remove it.
 3. **Locally every visit hits the database** (read-only incremental cache, D13). Fixed
    by the deploy feature's writable cache.
+4. **Pages tripled in size with the magazine layout, and even cached pages now exceed the
+   Free plan's 10 ms CPU** (measured in production on 2026-12-02, version `5ffd3f5e`,
+   with `wrangler tail`):
+
+   | Request | CPU now | Before the redesign |
+   |---|---|---|
+   | Cached page, warm instance | **11–22 ms** | 4–8 ms |
+   | Cached page, fresh instance | 200–300 ms | 100–211 ms |
+   | Uncached render | 340–760 ms | 33–60 ms |
+
+   Pages are 105–156 KB of HTML (15–17 KB gzipped), up from ~42 KB. Most of the growth is
+   the menu panels (R5, R6): up to 21 article cards on every page, each with a full
+   `srcset`, repeated again in the embedded React data. Serving a cached page costs CPU
+   roughly in proportion to its size. No request was cut off. **Decision (2026-12-02): keep
+   it for now and watch the Workers dashboard for error 1102 (exceeded CPU).** Options when
+   it needs fixing:
+   - (a) lighter panel cards: one small image each, no `srcset`, loaded lazily (same
+     look, maybe a third smaller);
+   - (b) drop the newest-story previews from the panels (subcategories only): pages back
+     near their old size, and a publish no longer expires every page (R6).
