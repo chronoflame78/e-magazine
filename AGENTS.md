@@ -13,8 +13,8 @@ language.
 
 **Status:** live at https://e-magazine.gaovanthet555.workers.dev with sample data,
 hidden from search engines (`docs/features/deployment/design.md`). Reading pages and
-content model are done. The admin works locally (`docs/features/admin/design.md`) and is
-not deployed yet; image upload (media library) is next.
+content model are done. The admin (`docs/features/admin/design.md`) is deployed at
+`/admin`; image upload (media library) is next.
 
 ## Hard constraint: Cloudflare Workers **Free** plan
 

@@ -186,7 +186,20 @@ sequenceDiagram
 
 Implemented and verified locally: 126 Vitest tests, 15 Playwright tests (6 admin, 9
 reader) against `pnpm preview` with the simulated R2/D1 cache. Worker 7.1 → 7.8 MiB
-uncompressed. **Not deployed yet.**
+uncompressed.
+
+**Deployed 2026-12-02** (version `1ee54722`): migration `0001` applied to Neon, password
+hash and `SESSION_SECRET` set as Worker secrets, startup time 195 ms. Smoke test on
+production: signed-out `/admin*` redirects to the login page; sign in, admin pages and
+sign out all work. CPU from `wrangler tail` for one session:
+
+| Request | CPU |
+|---|---|
+| First request after deploy (fresh instance) | 646 ms |
+| Login POST (PBKDF2 + redirect) | 95 ms |
+| Admin page renders / prefetches | 5–15 ms warm, 105–141 ms on a new instance |
+
+No request was cut off.
 
 ### Changes made during implementation
 
@@ -208,7 +221,6 @@ uncompressed. **Not deployed yet.**
   for the preview; public callers are unchanged.
 
 ### Not yet verified
-- Login CPU cost (PBKDF2, 100,000 iterations) on the deployed Worker.
 - All *Manual checks* above.
 
 ## Observed Technical Debt
@@ -221,3 +233,7 @@ uncompressed. **Not deployed yet.**
    seconds after the save (Next.js `after()`).
 2. Admin pages render on every request (~30–60 ms CPU each, by comparison with public
    renders), above the Free plan's 10 ms; accepted for a single editor.
+3. **Admin links prefetch every page they point to.** Next.js `<Link>` prefetches visible
+   links in production, so one admin page view also renders the nav pages and listed
+   articles (seen in `wrangler tail`). Each costs a request and CPU. `prefetch={false}` on
+   admin links would stop it.

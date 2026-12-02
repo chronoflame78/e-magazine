@@ -7,8 +7,8 @@ language switcher.
 
 Built to run on the **Cloudflare Workers Free plan**.
 
-> **Status:** the public reading pages work locally on the Workers runtime, in both
-> languages. The admin and the first deployment are next.
+> **Status:** live on Cloudflare Workers with sample data (hidden from search engines):
+> reading pages in both languages and the admin at `/admin`. Image upload is next.
 
 ## Features (planned)
 
