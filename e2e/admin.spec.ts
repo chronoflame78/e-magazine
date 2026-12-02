@@ -18,7 +18,7 @@ const TITLE = `Bài kiểm thử ${slug}`; // unique per run: earlier runs leave
 const EDITED = `${TITLE} (sửa)`;
 let articleUrl = "";
 
-// Test articles go in "Du lịch", which the reading tests don't count, and are removed
+// Test articles go in "Văn hóa", which the reading tests don't count, and are removed
 // before and after (local database only).
 async function cleanUp() {
   const sql = postgres(process.env.DATABASE_URL!, { max: 1, onnotice: () => {} });
@@ -57,7 +57,7 @@ test("a wrong password is refused", async ({ page }) => {
 test("write a draft, preview it, publish it, and see it on the site immediately", async ({ page, request }) => {
   await signIn(page);
   await page.getByRole("link", { name: "New article" }).click();
-  await page.getByLabel("Category").selectOption({ label: "Du lịch" });
+  await page.getByLabel("Category").selectOption({ label: "Văn hóa" });
   await page.getByRole("button", { name: "Choose…" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Đèn lồng phố cổ Hội An về đêm" }).click();
   await page.getByLabel("Title", { exact: true }).fill(TITLE);
@@ -91,7 +91,7 @@ test("write a draft, preview it, publish it, and see it on the site immediately"
   expect(await live.text()).toContain(TITLE);
 
   // And the category page lists it right away.
-  await expect.poll(async () => (await request.get("/vi/category/du-lich")).text(), { timeout: 5_000, intervals: [100] }).toContain(TITLE);
+  await expect.poll(async () => (await request.get("/vi/category/van-hoa")).text(), { timeout: 5_000, intervals: [100] }).toContain(TITLE);
 });
 
 test("an edit shows up at once, and a new slug keeps the old URL working", async ({ page, request }) => {

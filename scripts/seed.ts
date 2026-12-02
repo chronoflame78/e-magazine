@@ -3,13 +3,15 @@
 //   pnpm db:seed:prod --yes      production, only while SITE_INDEXING is "off"
 // Node 24 runs this TypeScript file natively.
 // Design: docs/features/content-model/design.md, docs/features/deployment/design.md (D8)
-import { spawnSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { spawn } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
 import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as s from "../src/db/schema.ts";
+import { renderRichText } from "../src/lib/richtext/render.ts";
 import { prodDatabaseUrl } from "./lib/prod-db.ts";
+import * as c from "./seed-content.ts";
 
 const args = process.argv.slice(2);
 const targetProd = args.includes("--target") && args[args.indexOf("--target") + 1] === "prod";
@@ -44,16 +46,10 @@ const client = postgres(url, { max: 1, onnotice: () => {} });
 const db = drizzle(client, { schema: s });
 const SEEDER = "seed@localhost";
 
-/** A tiny Tiptap document and its HTML, so both body columns are realistic. */
-function body(paragraphs: string[]) {
-  return {
-    bodyJson: {
-      type: "doc",
-      content: paragraphs.map((text) => ({ type: "paragraph", content: [{ type: "text", text }] })),
-    },
-    bodyHtml: paragraphs.map((p) => `<p>${p}</p>`).join(""),
-  };
-}
+type Doc = { type: string; content: unknown[] };
+const SEED_MEDIA_DIR = "scripts/seed-media";
+const SEED_WIDTHS = [480, 960, 1600];
+const manifest = JSON.parse(readFileSync(`${SEED_MEDIA_DIR}/manifest.json`, "utf8")) as Record<string, { width: number; height: number; sizeBytes: number; credit: string }>;
 
 await db.transaction(async (tx) => {
   await tx.execute(sql`
@@ -62,119 +58,111 @@ await db.transaction(async (tx) => {
       category_translations, categories, media_translations, media
     RESTART IDENTITY CASCADE`);
 
-  // Media: placeholder SVGs, put into the media bucket below (media-library D11)
-  const [hoiAn, pho, portrait] = await tx
-    .insert(s.media)
-    .values([
-      { r2Key: "seed/hoi-an-lanterns.svg", mimeType: "image/svg+xml", width: 2400, height: 1600, sizeBytes: 812_000, credit: "Nguyễn Văn An", createdBy: SEEDER },
-      { r2Key: "seed/pho-bo.svg", mimeType: "image/svg+xml", width: 2400, height: 1600, sizeBytes: 640_000, credit: "Trần Thị Bích", createdBy: SEEDER },
-      { r2Key: "seed/author-portrait.svg", mimeType: "image/svg+xml", width: 800, height: 800, sizeBytes: 90_000, createdBy: SEEDER },
-    ])
-    .returning({ id: s.media.id });
-  await tx.insert(s.mediaTranslations).values([
-    { mediaId: hoiAn.id, locale: "vi", alt: "Đèn lồng phố cổ Hội An về đêm", caption: "Phố cổ Hội An lúc lên đèn" },
-    { mediaId: hoiAn.id, locale: "en", alt: "Lanterns in Hội An's old town at night", caption: "Hội An's old town as the lanterns come on" },
-    { mediaId: pho.id, locale: "vi", alt: "Bát phở bò nóng hổi" },
-    { mediaId: pho.id, locale: "en", alt: "A steaming bowl of beef phở" },
-    { mediaId: portrait.id, locale: "vi", alt: "Chân dung tác giả" },
-    { mediaId: portrait.id, locale: "en", alt: "Author portrait" },
-  ]);
+  // Media: photos from Wikimedia Commons, put into the media bucket below (media-library D11)
+  const mediaIds: Record<string, number> = {};
+  for (const [name, m] of Object.entries(manifest)) {
+    const text = c.photos[name];
+    if (!text) throw new Error(`No alt text for seed photo "${name}" in seed-content.ts`);
+    const [row] = await tx
+      .insert(s.media)
+      .values({ r2Key: `seed/${name}`, variantWidths: SEED_WIDTHS, mimeType: "image/webp", width: m.width, height: m.height, sizeBytes: m.sizeBytes, credit: m.credit, createdBy: SEEDER })
+      .returning({ id: s.media.id });
+    mediaIds[name] = row.id;
+    await tx.insert(s.mediaTranslations).values([
+      { mediaId: row.id, locale: "vi", alt: text.vi[0], caption: text.vi[1] ?? null },
+      { mediaId: row.id, locale: "en", alt: text.en[0], caption: text.en[1] ?? null },
+    ]);
+  }
+  const bodyImages = (locale: "vi" | "en") =>
+    new Map(
+      Object.entries(manifest).map(([name, m]) => [
+        mediaIds[name],
+        { r2Key: `seed/${name}`, variantWidths: SEED_WIDTHS, width: m.width, height: m.height, alt: c.photos[name][locale][0], caption: c.photos[name][locale][1] ?? null, credit: m.credit },
+      ]),
+    );
+  const images = { vi: bodyImages("vi"), en: bodyImages("en") };
 
-  // Categories: Travel → Central Region, and Food
-  const [travel, food] = await tx
-    .insert(s.categories)
-    .values([{ position: 0 }, { position: 1 }])
-    .returning({ id: s.categories.id });
-  const [central] = await tx
-    .insert(s.categories)
-    .values({ parentId: travel.id, position: 0 })
-    .returning({ id: s.categories.id });
-  await tx.insert(s.categoryTranslations).values([
-    { categoryId: travel.id, locale: "vi", name: "Du lịch", slug: "du-lich" },
-    { categoryId: travel.id, locale: "en", name: "Travel", slug: "travel" },
-    { categoryId: central.id, locale: "vi", name: "Miền Trung", slug: "mien-trung" },
-    { categoryId: central.id, locale: "en", name: "Central Region", slug: "central-region" },
-    { categoryId: food.id, locale: "vi", name: "Ẩm thực", slug: "am-thuc" },
-    { categoryId: food.id, locale: "en", name: "Food", slug: "food" },
-  ]);
+  // Categories (parents first)
+  const categoryIds = {} as Record<c.CategoryKey, number>;
+  for (const cat of c.categories) {
+    const [row] = await tx
+      .insert(s.categories)
+      .values({ parentId: cat.parent ? categoryIds[cat.parent] : null, position: cat.position })
+      .returning({ id: s.categories.id });
+    categoryIds[cat.key] = row.id;
+    await tx.insert(s.categoryTranslations).values([
+      { categoryId: row.id, locale: "vi", name: cat.vi[0], slug: cat.vi[1], description: cat.description?.[0] ?? null },
+      { categoryId: row.id, locale: "en", name: cat.en[0], slug: cat.en[1], description: cat.description?.[1] ?? null },
+    ]);
+  }
 
   // Authors
-  const [an, bich] = await tx
-    .insert(s.authors)
-    .values([
-      { name: "Nguyễn Văn An", slug: "nguyen-van-an", avatarMediaId: portrait.id },
-      { name: "Trần Thị Bích", slug: "tran-thi-bich" },
-    ])
-    .returning({ id: s.authors.id });
-  await tx.insert(s.authorTranslations).values([
-    { authorId: an.id, locale: "vi", bio: "Nhà báo du lịch, sống tại Đà Nẵng." },
-    { authorId: an.id, locale: "en", bio: "Travel writer based in Đà Nẵng." },
-  ]);
+  const authorIds = {} as Record<c.AuthorKey, number>;
+  const authorNames = {} as Record<c.AuthorKey, string>;
+  for (const a of c.authors) {
+    const [row] = await tx.insert(s.authors).values({ name: a.name, slug: a.slug }).returning({ id: s.authors.id });
+    authorIds[a.key] = row.id;
+    authorNames[a.key] = a.name;
+    await tx.insert(s.authorTranslations).values([
+      { authorId: row.id, locale: "vi", bio: a.bio[0] },
+      { authorId: row.id, locale: "en", bio: a.bio[1] },
+    ]);
+  }
 
   // Tags
-  const [heritage, streetFood] = await tx
-    .insert(s.tags)
-    .values([{}, {}])
-    .returning({ id: s.tags.id });
-  await tx.insert(s.tagTranslations).values([
-    { tagId: heritage.id, locale: "vi", name: "Di sản", slug: "di-san" },
-    { tagId: heritage.id, locale: "en", name: "Heritage", slug: "heritage" },
-    { tagId: streetFood.id, locale: "vi", name: "Ẩm thực đường phố", slug: "am-thuc-duong-pho" },
-    { tagId: streetFood.id, locale: "en", name: "Street food", slug: "street-food" },
-  ]);
+  const tagIds = {} as Record<c.TagKey, number>;
+  for (const t of c.tags) {
+    const [row] = await tx.insert(s.tags).values({}).returning({ id: s.tags.id });
+    tagIds[t.key] = row.id;
+    await tx.insert(s.tagTranslations).values([
+      { tagId: row.id, locale: "vi", name: t.vi[0], slug: t.vi[1] },
+      { tagId: row.id, locale: "en", name: t.en[0], slug: t.en[1] },
+    ]);
+  }
 
-  // Articles
-  const published = new Date("2026-11-20T08:00:00Z");
-  const [a1, a2, a3] = await tx
-    .insert(s.articles)
-    .values([
-      { categoryId: central.id, heroMediaId: hoiAn.id, createdBy: SEEDER, updatedBy: SEEDER },
-      { categoryId: food.id, heroMediaId: pho.id, createdBy: SEEDER, updatedBy: SEEDER },
-      { categoryId: travel.id, createdBy: SEEDER, updatedBy: SEEDER },
-    ])
-    .returning({ id: s.articles.id });
-
-  await tx.insert(s.articleTranslations).values([
-    // a1: published in both languages
-    { articleId: a1.id, locale: "vi", title: "Hội An về đêm", slug: "hoi-an-ve-dem", excerpt: "Phố cổ lung linh ánh đèn lồng.", ...body(["Khi hoàng hôn buông xuống, phố cổ Hội An bừng sáng."]), credits: "Bài: Nguyễn Văn An; Ảnh: Nguyễn Văn An", status: "published", publishedAt: published, updatedBy: SEEDER },
-    { articleId: a1.id, locale: "en", title: "Hội An by night", slug: "hoi-an-by-night", excerpt: "The old town glows under its lanterns.", ...body(["As dusk falls, Hội An's old town lights up."]), credits: "Text: Nguyễn Văn An; Photo: Nguyễn Văn An", status: "published", publishedAt: published, updatedBy: SEEDER },
-    // a2: published in Vietnamese, English still a draft
-    { articleId: a2.id, locale: "vi", title: "Phở bò Nam Định", slug: "pho-bo-nam-dinh", ...body(["Phở Nam Định có nước dùng đậm đà."]), status: "published", publishedAt: published, updatedBy: SEEDER },
-    { articleId: a2.id, locale: "en", title: "Nam Định beef phở", slug: "nam-dinh-beef-pho", ...body(["Draft translation."]), status: "draft", updatedBy: SEEDER },
-    // a3: Vietnamese-only draft, no English row at all
-    { articleId: a3.id, locale: "vi", title: "Đà Lạt mùa hoa dã quỳ", slug: "da-lat-mua-hoa-da-quy", ...body(["Bản nháp."]), status: "draft", updatedBy: SEEDER },
-  ]);
-
-  // a1's English slug was changed once: the old URL should redirect
-  await tx.insert(s.articleSlugHistory).values({ articleId: a1.id, locale: "en", slug: "hoi-an-at-night" });
-
-  await tx.insert(s.articleAuthors).values([
-    { articleId: a1.id, authorId: an.id, position: 0 },
-    { articleId: a2.id, authorId: bich.id, position: 0 },
-    { articleId: a2.id, authorId: an.id, position: 1 },
-    { articleId: a3.id, authorId: an.id, position: 0 },
-  ]);
-  // 13 short Food articles, older than the ones above, so category pages paginate (12 per page)
-  const fillers = await tx
-    .insert(s.articles)
-    .values(Array.from({ length: 13 }, () => ({ categoryId: food.id, heroMediaId: pho.id, createdBy: SEEDER, updatedBy: SEEDER })))
-    .returning({ id: s.articles.id });
-  await tx.insert(s.articleTranslations).values(
-    fillers.flatMap(({ id }, i) => {
-      const n = i + 1;
-      const publishedAt = new Date(Date.UTC(2026, 9, 30 - n, 8)); // October 2026, one per day
-      return [
-        { articleId: id, locale: "vi" as const, title: `Ghi chép ẩm thực số ${n}`, slug: `ghi-chep-am-thuc-so-${n}`, excerpt: "Một món ăn, một câu chuyện.", ...body([`Ghi chép số ${n}.`]), status: "published" as const, publishedAt, updatedBy: SEEDER },
-        { articleId: id, locale: "en" as const, title: `Food notebook no. ${n}`, slug: `food-notebook-no-${n}`, excerpt: "One dish, one story.", ...body([`Notebook entry ${n}.`]), status: "published" as const, publishedAt, updatedBy: SEEDER },
-      ];
+  // Articles: bodies go through the real renderer, as an admin save would (media-library D6)
+  const toDoc = (blocks: c.Block[], locale: "vi" | "en"): Doc => ({
+    type: "doc",
+    content: blocks.map((b) => {
+      const p = (text: string) => ({ type: "paragraph", content: [{ type: "text", text }] });
+      if (typeof b === "string") return p(b);
+      if ("h2" in b) return { type: "heading", attrs: { level: 2 }, content: [{ type: "text", text: b.h2 }] };
+      if ("quote" in b) return { type: "blockquote", content: [p(b.quote)] };
+      return { type: "image", attrs: { mediaId: mediaIds[b.image], src: `/media/seed/${b.image}/960`, alt: c.photos[b.image][locale][0] } };
     }),
-  );
-  await tx.insert(s.articleAuthors).values(fillers.map(({ id }) => ({ articleId: id, authorId: bich.id, position: 0 })));
+  });
 
-  await tx.insert(s.articleTags).values([
-    { articleId: a1.id, tagId: heritage.id },
-    { articleId: a2.id, tagId: streetFood.id },
-  ]);
+  for (const a of [...c.articles, c.draft]) {
+    const [row] = await tx
+      .insert(s.articles)
+      .values({ categoryId: categoryIds[a.category], heroMediaId: a.hero ? mediaIds[a.hero] : null, createdBy: SEEDER, updatedBy: SEEDER })
+      .returning({ id: s.articles.id });
+    const names = a.authors.map((k) => authorNames[k]).join(", ");
+    for (const locale of ["vi", "en"] as const) {
+      const t = a[locale];
+      if (!t) continue;
+      const bodyJson = toDoc(t.body, locale);
+      const status = t.status ?? "published";
+      await tx.insert(s.articleTranslations).values({
+        articleId: row.id,
+        locale,
+        title: t.title,
+        slug: t.slug,
+        excerpt: t.excerpt,
+        bodyJson,
+        bodyHtml: renderRichText(bodyJson, { images: images[locale] }),
+        credits: `${locale === "vi" ? "Bài" : "Text"}: ${names}`,
+        status,
+        publishedAt: status === "published" ? new Date(a.publishedAt) : null,
+        updatedBy: SEEDER,
+      });
+      const used = [...new Set(t.body.flatMap((b) => (typeof b === "object" && "image" in b ? [mediaIds[b.image]] : [])))];
+      if (used.length) await tx.insert(s.articleMedia).values(used.map((mediaId) => ({ articleId: row.id, locale, mediaId })));
+    }
+    if (a.oldEnSlug) await tx.insert(s.articleSlugHistory).values({ articleId: row.id, locale: "en", slug: a.oldEnSlug });
+    await tx.insert(s.articleAuthors).values(a.authors.map((k, position) => ({ articleId: row.id, authorId: authorIds[k], position })));
+    if (a.tags.length) await tx.insert(s.articleTags).values(a.tags.map((k) => ({ articleId: row.id, tagId: tagIds[k] })));
+  }
 });
 
 const counts = await db.execute<{ table: string; rows: number }>(sql`
@@ -187,21 +175,36 @@ const counts = await db.execute<{ table: string; rows: number }>(sql`
 console.log("Seeded:", Object.fromEntries(counts.map((r) => [r.table, r.rows])));
 await client.end();
 
-// Placeholder images into the media bucket: the simulated local one (shared by pnpm dev and
-// pnpm preview), or production's. Photos uploaded earlier are left in the bucket.
-const SEED_MEDIA_DIR = "scripts/seed-media";
-for (const file of readdirSync(SEED_MEDIA_DIR)) {
-  const result = spawnSync(
-    process.execPath,
-    [
-      "node_modules/wrangler/bin/wrangler.js",
-      "r2", "object", "put", `e-magazine-media/seed/${file}`,
-      "--file", `${SEED_MEDIA_DIR}/${file}`,
-      "--content-type", "image/svg+xml",
-      targetProd ? "--remote" : "--local",
-    ],
-    { encoding: "utf8", shell: false },
-  );
-  if (result.status !== 0) throw new Error(`Uploading seed/${file} failed: ${result.stderr || result.error?.message}`);
+// Photos into the media bucket: the simulated local one (shared by pnpm dev and pnpm
+// preview), or production's. Photos uploaded through the admin are left in the bucket.
+function put(key: string, file: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const child = spawn(
+      process.execPath,
+      ["node_modules/wrangler/bin/wrangler.js", "r2", "object", "put", `e-magazine-media/${key}`, "--file", file, "--content-type", "image/webp", targetProd ? "--remote" : "--local"],
+      { shell: false, stdio: ["ignore", "ignore", "pipe"] },
+    );
+    let stderr = "";
+    child.stderr.on("data", (d) => (stderr += d));
+    child.on("close", (code) => (code === 0 ? resolve() : reject(new Error(`Uploading ${key} failed: ${stderr}`))));
+  });
 }
-console.log(`Seed images uploaded to the ${targetProd ? "production" : "local"} media bucket.`);
+const uploads = Object.keys(manifest).flatMap((name) => SEED_WIDTHS.map((w) => [`seed/${name}/${w}`, `${SEED_MEDIA_DIR}/${name}/${w}.webp`]));
+if (targetProd) {
+  const queue = [...uploads];
+  await Promise.all(
+    Array.from({ length: 6 }, async () => {
+      for (let job = queue.shift(); job; job = queue.shift()) await put(job[0], job[1]);
+    }),
+  );
+} else {
+  // The simulated bucket is a SQLite file that locks under parallel wrangler processes:
+  // write through one in-process binding instead (same .wrangler/state as pnpm dev/preview).
+  const { getPlatformProxy } = await import("wrangler");
+  const proxy = await getPlatformProxy<{ MEDIA_BUCKET: { put(key: string, value: Uint8Array, options: object): Promise<unknown> } }>();
+  for (const [key, file] of uploads) {
+    await proxy.env.MEDIA_BUCKET.put(key, new Uint8Array(readFileSync(file)), { httpMetadata: { contentType: "image/webp" } });
+  }
+  await proxy.dispose();
+}
+console.log(`${uploads.length} seed images uploaded to the ${targetProd ? "production" : "local"} media bucket.`);

@@ -1,6 +1,6 @@
 // Media rules shared by the browser (upload form) and the server (upload route, actions).
 // Pure: no environment access. Design: docs/features/media-library/design.md
-import { slugify } from "./slug";
+import { slugify } from "./slug.ts"; // extension: also loaded by Node (scripts/seed.ts)
 
 /** Standard sizes (D1). An upload stores the ones narrower than the photo, plus its own width (≤ 2400). */
 export const VARIANT_WIDTHS = [480, 960, 1600, 2400] as const;

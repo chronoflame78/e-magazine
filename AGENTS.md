@@ -86,7 +86,7 @@ src/
   messages/            UI strings: vi.json, en.json (identical keys, tested)
 e2e/                   Playwright tests (run against pnpm preview)
 drizzle/               generated SQL migrations (committed)
-scripts/seed.ts        local sample data (`pnpm db:seed`)
+scripts/seed.ts        sample data (`pnpm db:seed`); text in seed-content.ts, photos in seed-media/ (Wikimedia Commons, credited)
 docs/features/<name>/design.md   feature design docs (see the feature-spec skill)
 wrangler.jsonc         Cloudflare bindings
 open-next.config.ts    OpenNext cache configuration

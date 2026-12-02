@@ -120,7 +120,7 @@ example `2026/12/hoi-an-lanterns-3f9a01c2`. The server accepts only that pattern
 | `src/app/admin/(panel)/layout.tsx` | changed | "Media" nav link |
 | `src/components/MediaImage.tsx` | changed | plain `<img>` with `srcset`/`sizes` |
 | `src/lib/queries/public.ts` | changed | `Image` gains `variantWidths` |
-| `scripts/seed.ts` | changed | puts the seed SVGs into R2 (local or production) |
+| `scripts/seed.ts` | changed | puts the seed photos into R2 (local or production). Since 2026-12-02 these are 24 real photos from Wikimedia Commons (480/960/1600 px WebP, `scripts/seed-media/`), replacing the SVG placeholders |
 | `public/dev-media/` | removed | moved into R2 |
 
 ## Schema

@@ -1,7 +1,8 @@
 // Tiptap JSON → HTML for article bodies, safe by construction: only allow-listed nodes
 // and marks produce markup, all text is escaped, and no HTML is ever parsed.
 // Design: docs/features/admin/design.md (D7); images: docs/features/media-library/design.md (D6)
-import { mediaPath, type MediaRef } from "@/lib/media-shared";
+// Relative import with extension: also loaded directly by Node (scripts/seed.ts).
+import { mediaPath, type MediaRef } from "../media-shared.ts";
 
 export type RichTextNode = {
   type?: unknown;
