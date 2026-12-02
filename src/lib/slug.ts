@@ -22,3 +22,24 @@ export function slugify(input: string): string {
 export function isValidSlug(slug: string): boolean {
   return SLUG_REGEX.test(slug);
 }
+
+/**
+ * Words used by routes next to article slugs (`/{locale}/{slug}`), so they can't be
+ * article slugs. The admin must reject these on save.
+ * Design: docs/features/reading-pages/design.md (D4)
+ */
+export const RESERVED_SLUGS = [
+  "category",
+  "author",
+  "tag",
+  "page",
+  "search",
+  "api",
+  "admin",
+  "sitemap",
+  "rss",
+] as const;
+
+export function isReservedSlug(slug: string): boolean {
+  return (RESERVED_SLUGS as readonly string[]).includes(slug);
+}

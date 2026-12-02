@@ -11,10 +11,9 @@ write and publish articles in a small custom admin at `/admin`; readers browse b
 category, read long-form features with large photography, search, share, and switch
 language.
 
-**Status:** Next.js runs on Cloudflare Workers (locally) and reaches Postgres through
-Drizzle (`/api/health`). The content model is in place
-(`docs/features/content-model/design.md`). No public pages or admin yet; those go
-through the `feature-spec` skill first.
+**Status:** the public reading pages work locally on the Workers runtime
+(`docs/features/reading-pages/design.md`), on top of the content model
+(`docs/features/content-model/design.md`). No admin and no deployment yet.
 
 ## Hard constraint: Cloudflare Workers **Free** plan
 
@@ -26,8 +25,9 @@ The project must run on the Workers Free plan. Every decision answers to these l
 | CPU time per request | **10 ms** | Public pages are cached; rendering stored HTML, not converting rich text per request. |
 | Requests | 100,000 / day | Static assets are served separately and don't count. |
 
-- **Bundle budget.** Currently **~1,066 KiB gzipped** (Next.js + Drizzle + postgres.js +
-  schema, measured 2026-12-02). Any new **server-side** dependency: run `pnpm check:size`
+- **Bundle budget.** Currently **~1,522 KiB gzipped** (measured 2026-12-02, after the
+  reading pages). Part of that is Turbopack duplicating shared server code across
+  chunks (reading-pages tech debt 1). Any new **server-side** dependency: run `pnpm check:size`
   before and after and report the difference. Over ~2.5 MiB, stop and ask.
 - Client-only code (browser JavaScript, CSS, fonts, images) does **not** count toward
   the Worker limit, which is why heavy UI like the rich-text editor lives in the browser.
@@ -45,7 +45,7 @@ The project must run on the Workers Free plan. Every decision answers to these l
 | Rich-text editor | Tiptap, client-side only, in the admin |
 | Article bodies | Sanitized HTML, produced once at save time, stored per locale |
 | Media | Cloudflare R2 (browser uploads straight to R2 via signed URL) + Cloudflare Images resizing |
-| i18n | `next-intl` for UI strings; per-locale rows in the database for content |
+| i18n | Plain dictionaries (`src/messages/{vi,en}.json` + `src/lib/i18n.ts`) for UI strings; per-locale rows in the database for content |
 | Styling | Tailwind CSS 4 |
 | Search | PostgreSQL full-text search with `unaccent` |
 | Package manager | pnpm, `nodeLinker: hoisted` (see *Windows*) |
@@ -55,17 +55,23 @@ The project must run on the Workers Free plan. Every decision answers to these l
 ```
 src/
   app/
+    route.ts           `/` → `/vi` or `/en` (no proxy/middleware)
+    [locale]/          public site: home, article (`[slug]`), category, author, tag
+    sitemap.ts, robots.ts
     api/health/        liveness check (app + database)
-    [locale]/          public site (planned): home, category, article, author, search
     admin/             custom admin (planned), protected by Cloudflare Access
+  components/          page building blocks; LanguageSwitcher is the only client component
   db/
     client.ts          getDb(): per-request Drizzle client (Hyperdrive or DATABASE_URL)
     schema.ts          Drizzle schema: articles, translations, categories, authors, tags, media
     schema.test.ts     database constraint tests (local Docker Postgres)
   lib/
-    slug.ts            slugify() / isValidSlug(): Vietnamese → ASCII slugs
-                       queries, cache tags, SEO helpers, sanitization (planned)
-  messages/            next-intl UI strings: vi.json, en.json (planned)
+    queries/public.ts  published-only queries (take a db or transaction; tested)
+    queries/index.ts   cached wrappers used by pages: cache tags live here
+    env.ts             runtime config from the Cloudflare context
+    i18n.ts, locales.ts, slug.ts, seo.ts, media.ts, paging.ts
+  messages/            UI strings: vi.json, en.json (identical keys, tested)
+e2e/                   Playwright tests (run against pnpm preview)
 drizzle/               generated SQL migrations (committed)
 scripts/seed.ts        local sample data (`pnpm db:seed`)
 docs/features/<name>/design.md   feature design docs (see the feature-spec skill)
@@ -79,24 +85,25 @@ docker-compose.yml     local Postgres
 | Command | Purpose |
 |---|---|
 | `pnpm db:up` | Start local Postgres (Docker, `localhost:54329`) |
-| `pnpm dev` | Next.js dev server (Node runtime), reads `.env.local` |
-| `pnpm preview` | Build and run in the real Workers runtime locally, reads `.dev.vars` |
+| `pnpm dev` | Next.js dev server (Node runtime), reads `.dev.vars` |
+| `pnpm preview` | Build and run in the real Workers runtime locally (port 8787), reads `.dev.vars` |
 | `pnpm build` | Next.js production build |
 | `pnpm check:size` | Workers build + `wrangler deploy --dry-run`; prints the gzipped bundle size |
-| `pnpm typecheck` | `tsc --noEmit` |
+| `pnpm typecheck` | `next typegen` + `tsc --noEmit` |
 | `pnpm lint` | ESLint |
 | `pnpm db:generate` | Generate a SQL migration from `src/db/schema.ts` |
 | `pnpm db:migrate` | Apply migrations to `DATABASE_URL` |
 | `pnpm db:seed` | Replace local content with sample data (refuses non-local databases) |
 | `pnpm db:studio` | Drizzle Studio (local DB browser) |
-| `pnpm test` | Vitest: unit tests + database constraint tests (need `pnpm db:up` + `pnpm db:migrate`, otherwise skipped with a warning) |
+| `pnpm test` | Vitest: unit + database tests (need `pnpm db:up` + `pnpm db:migrate`, otherwise skipped with a warning) |
+| `pnpm test:e2e` | Playwright against a fresh `pnpm preview` (needs `pnpm db:seed`; port 8787 must be free) |
 | `pnpm cf-typegen` | Regenerate `cloudflare-env.d.ts` after changing `wrangler.jsonc` |
 | `pnpm deploy` | Deploy to Cloudflare (humans only; agents don't run this) |
 
-Playwright (end-to-end) is planned, not installed. If the database tests print
-"skipped", say so; don't report them as passed.
+If the database tests print "skipped", say so; don't report them as passed.
 
-Before reporting work as done: `pnpm test`, `pnpm typecheck`, `pnpm lint`, `pnpm build`, and for
+Before reporting work as done: `pnpm test`, `pnpm typecheck`, `pnpm lint`, `pnpm build`,
+`pnpm test:e2e` for anything reader-facing, and for
 anything server-side, `pnpm preview` and exercise it. Something that only works in
 `pnpm dev` is not done: Workers-only failures (Node APIs, bundle size, hangs) appear
 only in `pnpm preview`.
@@ -138,19 +145,33 @@ only in `pnpm preview`.
 ### Runtime constraints (Workers)
 - No native Node modules (`sharp`, `canvas`, native `bcrypt`). Check before adding a dependency.
 - No filesystem writes at runtime. Uploads go to R2.
-- Secrets: `wrangler secret put` in production; `.dev.vars` (preview) and `.env.local`
-  (dev) locally. Both are gitignored; `.dev.vars.example` is the committed template.
+- **Configuration: `.dev.vars` only. Never create `.env` or `.env.local`**: OpenNext
+  bundles them into the Worker, where they override real Worker variables in
+  production. Read variables with `appEnv()` from `src/lib/env.ts`, not `process.env`.
+- Secrets: `wrangler secret put` in production; `.dev.vars` locally (gitignored;
+  `.dev.vars.example` is the committed template).
 
 ### Languages (Vietnamese + English)
 - Locales `vi` (default) and `en`. Every public URL is locale-prefixed: `/vi/...`, `/en/...`.
   `/` redirects by cookie, then `Accept-Language`, then default.
 - Translatable content (title, excerpt, body, SEO fields, category names, slug) lives
   in per-locale rows, so each language has its own slug and URL.
-- UI strings come from `src/messages/{vi,en}.json` via `next-intl`. No hard-coded
-  reader-facing text in components; add every new key to both files.
+- UI strings come from `src/messages/{vi,en}.json` via `getMessages(locale)`. No
+  hard-coded reader-facing text in components; add every new key to both files (a
+  test checks they match).
 - The language switcher links to the **same document** in the other locale (by id,
   not by guessing the slug). Pages emit `hreflang` alternates; sitemaps are per locale.
 - Never strip diacritics from displayed text. Slugs are ASCII (diacritics transliterated).
+
+### URLs
+- Articles: `/{locale}/{slug}`. Categories, authors, tags: `/{locale}/category|author|tag/{slug}`
+  (English path words in both languages; flat category URLs). Pagination: `/page/{n}`
+  for n ≥ 2, never query strings (they make pages uncacheable).
+- Article slugs may not be route words: check `isReservedSlug()` (`src/lib/slug.ts`).
+- No `proxy.ts` / middleware: in Next.js 16 it runs on the Node.js runtime, which
+  OpenNext supports only experimentally.
+- Every page route exports `generateStaticParams() { return [] }` and `revalidate`, so
+  it is cached on first request and builds never need a database.
 
 ### SEO
 - Every public page sets `generateMetadata`: title, description, canonical, Open Graph
@@ -158,6 +179,9 @@ only in `pnpm preview`.
 - Slugs are public URLs: changing one requires a redirect. Breaking published links is a bug.
 
 ### Windows
+- Stop local servers fully: killing `workerd.exe` alone isn't enough, the parent
+  `wrangler dev` Node process restarts it. A leftover server on 8787 serves stale
+  builds (Playwright refuses to reuse one for that reason).
 - OpenNext copies files using symlinks, which Windows blocks for normal users;
   `nodeLinker: hoisted` in `pnpm-workspace.yaml` avoids that. Don't remove it.
 - OpenNext warns it is "not fully compatible with Windows". If a build fails

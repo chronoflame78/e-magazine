@@ -1,64 +1,8 @@
-// Integration tests for the database constraints in schema.ts, against the local
-// Docker Postgres (`pnpm db:up && pnpm db:migrate`). Each test runs in a transaction
-// that is rolled back, so the database (and seed data) is left untouched.
-import { existsSync } from "node:fs";
+// Integration tests for the database constraints in schema.ts (see test-utils.ts).
 import { eq } from "drizzle-orm";
-import { drizzle } from "drizzle-orm/postgres-js";
-import postgres from "postgres";
-import { afterAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import * as s from "./schema";
-
-if (!process.env.DATABASE_URL && existsSync(".env.local")) process.loadEnvFile(".env.local");
-const url = process.env.DATABASE_URL;
-
-async function databaseIsUp(): Promise<boolean> {
-  if (!url) return false;
-  const probe = postgres(url, { max: 1, connect_timeout: 2, onnotice: () => {} });
-  try {
-    await probe`select 1 from article_translations limit 1`;
-    return true;
-  } catch {
-    return false;
-  } finally {
-    await probe.end();
-  }
-}
-
-const dbUp = await databaseIsUp();
-if (!dbUp) {
-  console.warn("schema.test.ts skipped: local database not reachable or not migrated (pnpm db:up && pnpm db:migrate)");
-}
-
-const client = dbUp ? postgres(url!, { max: 1, onnotice: () => {} }) : null;
-const db = client ? drizzle(client, { schema: s }) : null;
-afterAll(async () => client?.end());
-
-type Tx = Parameters<Parameters<NonNullable<typeof db>["transaction"]>[0]>[0];
-const ROLLBACK = Symbol("rollback");
-
-/** Runs `fn` in a transaction that is always rolled back. */
-async function inRollback(fn: (tx: Tx) => Promise<void>) {
-  try {
-    await db!.transaction(async (tx) => {
-      await fn(tx);
-      throw ROLLBACK;
-    });
-  } catch (error) {
-    if (error !== ROLLBACK) throw error;
-  }
-}
-
-/** Asserts a query fails with the given Postgres error code (and constraint name). */
-async function expectPgError(query: Promise<unknown>, code: string, constraint?: string) {
-  const error = await query.then(
-    () => null,
-    (e: unknown) => e,
-  );
-  expect(error, "expected the query to fail").not.toBeNull();
-  const pg = ((error as { cause?: unknown }).cause ?? error) as { code?: string; constraint_name?: string };
-  expect(pg.code).toBe(code);
-  if (constraint) expect(pg.constraint_name).toBe(constraint);
-}
+import { dbUp, expectPgError, inRollback, type Tx } from "./test-utils";
 
 const UNIQUE = "23505";
 const CHECK = "23514";

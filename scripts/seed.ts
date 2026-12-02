@@ -7,7 +7,8 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as s from "../src/db/schema.ts";
 
-if (!process.env.DATABASE_URL && existsSync(".env.local")) process.loadEnvFile(".env.local");
+// Local settings live in .dev.vars (not .env.local, which OpenNext would bundle into the Worker).
+if (!process.env.DATABASE_URL && existsSync(".dev.vars")) process.loadEnvFile(".dev.vars");
 const url = process.env.DATABASE_URL;
 if (!url) throw new Error("DATABASE_URL is not set (see .dev.vars.example)");
 const host = new URL(url).hostname;
@@ -37,13 +38,13 @@ await db.transaction(async (tx) => {
       category_translations, categories, media_translations, media
     RESTART IDENTITY CASCADE`);
 
-  // Media (placeholder R2 keys; no files are uploaded)
+  // Media: placeholder SVGs served from public/dev-media/seed/ until R2 exists
   const [hoiAn, pho, portrait] = await tx
     .insert(s.media)
     .values([
-      { r2Key: "seed/hoi-an-lanterns.jpg", mimeType: "image/jpeg", width: 2400, height: 1600, sizeBytes: 812_000, credit: "Nguyễn Văn An", createdBy: SEEDER },
-      { r2Key: "seed/pho-bo.jpg", mimeType: "image/jpeg", width: 2400, height: 1600, sizeBytes: 640_000, credit: "Trần Thị Bích", createdBy: SEEDER },
-      { r2Key: "seed/author-portrait.jpg", mimeType: "image/jpeg", width: 800, height: 800, sizeBytes: 90_000, createdBy: SEEDER },
+      { r2Key: "seed/hoi-an-lanterns.svg", mimeType: "image/svg+xml", width: 2400, height: 1600, sizeBytes: 812_000, credit: "Nguyễn Văn An", createdBy: SEEDER },
+      { r2Key: "seed/pho-bo.svg", mimeType: "image/svg+xml", width: 2400, height: 1600, sizeBytes: 640_000, credit: "Trần Thị Bích", createdBy: SEEDER },
+      { r2Key: "seed/author-portrait.svg", mimeType: "image/svg+xml", width: 800, height: 800, sizeBytes: 90_000, createdBy: SEEDER },
     ])
     .returning({ id: s.media.id });
   await tx.insert(s.mediaTranslations).values([
@@ -129,6 +130,23 @@ await db.transaction(async (tx) => {
     { articleId: a2.id, authorId: an.id, position: 1 },
     { articleId: a3.id, authorId: an.id, position: 0 },
   ]);
+  // 13 short Food articles, older than the ones above, so category pages paginate (12 per page)
+  const fillers = await tx
+    .insert(s.articles)
+    .values(Array.from({ length: 13 }, () => ({ categoryId: food.id, heroMediaId: pho.id, createdBy: SEEDER, updatedBy: SEEDER })))
+    .returning({ id: s.articles.id });
+  await tx.insert(s.articleTranslations).values(
+    fillers.flatMap(({ id }, i) => {
+      const n = i + 1;
+      const publishedAt = new Date(Date.UTC(2026, 9, 30 - n, 8)); // October 2026, one per day
+      return [
+        { articleId: id, locale: "vi" as const, title: `Ghi chép ẩm thực số ${n}`, slug: `ghi-chep-am-thuc-so-${n}`, excerpt: "Một món ăn, một câu chuyện.", ...body([`Ghi chép số ${n}.`]), status: "published" as const, publishedAt, updatedBy: SEEDER },
+        { articleId: id, locale: "en" as const, title: `Food notebook no. ${n}`, slug: `food-notebook-no-${n}`, excerpt: "One dish, one story.", ...body([`Notebook entry ${n}.`]), status: "published" as const, publishedAt, updatedBy: SEEDER },
+      ];
+    }),
+  );
+  await tx.insert(s.articleAuthors).values(fillers.map(({ id }) => ({ articleId: id, authorId: bich.id, position: 0 })));
+
   await tx.insert(s.articleTags).values([
     { articleId: a1.id, tagId: heritage.id },
     { articleId: a2.id, tagId: streetFood.id },

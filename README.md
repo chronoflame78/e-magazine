@@ -7,8 +7,8 @@ language switcher.
 
 Built to run on the **Cloudflare Workers Free plan**.
 
-> **Status:** the app runs on Workers and reaches Postgres (`/api/health`); the
-> content model is in place. Public pages and the admin are next.
+> **Status:** the public reading pages work locally on the Workers runtime, in both
+> languages. The admin and the first deployment are next.
 
 ## Features (planned)
 
@@ -41,7 +41,7 @@ Built to run on the **Cloudflare Workers Free plan**.
 | Admin login | **Cloudflare Access** | Free for small teams; keeps auth code out of the bundle |
 | Editor | **Tiptap** (in the browser) | Browser code doesn't count toward the Worker size limit |
 | Media | **Cloudflare R2** + **Cloudflare Images** | No egress fees; resizing without `sharp` |
-| i18n | **next-intl** + per-locale content rows | |
+| i18n | Plain dictionaries + per-locale content rows | A few dozen UI strings don't need a library |
 | Styling | Tailwind CSS 4 | |
 | Search | Postgres full-text + `unaccent` | No extra service |
 
@@ -58,13 +58,12 @@ Prerequisites: Node.js 24, pnpm (`corepack enable pnpm`), Docker Desktop.
 
 ```bash
 pnpm install
-cp .dev.vars.example .dev.vars     # used by pnpm preview (Workers runtime)
-cp .dev.vars.example .env.local    # used by pnpm dev
+cp .dev.vars.example .dev.vars     # all local settings (don't create .env files; see AGENTS.md)
 pnpm db:up                         # Postgres on localhost:54329
 pnpm db:migrate                    # create the tables
 pnpm db:seed                       # optional: sample articles in both languages
-pnpm dev                           # http://localhost:3000
-curl localhost:3000/api/health     # {"ok":true,"db":"up",...}
+pnpm exec playwright install chromium   # once, for pnpm test:e2e
+pnpm dev                           # http://localhost:3000 → /vi or /en
 ```
 
 Run in the real Workers runtime (catches edge-only problems):
@@ -86,6 +85,7 @@ try WSL.
 | `pnpm build` | Next.js production build |
 | `pnpm check:size` | Print the Worker's gzipped size (must stay under 3 MiB) |
 | `pnpm test` | Unit and database tests (Vitest) |
+| `pnpm test:e2e` | End-to-end tests in Chromium (Playwright; run `pnpm db:seed` first) |
 | `pnpm typecheck` / `pnpm lint` | Static checks |
 | `pnpm db:up` | Start local Postgres |
 | `pnpm db:generate` / `pnpm db:migrate` / `pnpm db:studio` | Migrations and DB browser |

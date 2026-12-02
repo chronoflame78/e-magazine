@@ -1,0 +1,48 @@
+{
+  "site": {
+    "name": "E-Magazine",
+    "tagline": "Vietnamese culture, travel, food and history",
+    "description": "An online magazine about Vietnamese culture, travel, food, history and the arts."
+  },
+  "nav": {
+    "menu": "Sections",
+    "home": "Home",
+    "skipToContent": "Skip to content"
+  },
+  "switcher": {
+    "label": "Language",
+    "vi": "Tiếng Việt",
+    "en": "English",
+    "unavailable": "Not available in Vietnamese"
+  },
+  "article": {
+    "by": "By",
+    "and": "and",
+    "publishedOn": "Published",
+    "tags": "Tags",
+    "related": "Related stories",
+    "credits": "Credits"
+  },
+  "list": {
+    "latest": "Latest",
+    "seeAll": "See all",
+    "empty": "No articles yet.",
+    "subcategories": "Subsections",
+    "articlesBy": "Stories by {name}",
+    "taggedWith": "Stories tagged “{name}”",
+    "pageOf": "Page {page} of {total}"
+  },
+  "pagination": {
+    "label": "Pagination",
+    "previous": "Previous",
+    "next": "Next"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "The page you were looking for doesn’t exist or has been removed.",
+    "backHome": "Back to the home page"
+  },
+  "footer": {
+    "rights": "All rights reserved."
+  }
+}

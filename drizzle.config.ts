@@ -1,9 +1,9 @@
 import { existsSync } from "node:fs";
 import { defineConfig } from "drizzle-kit";
 
-// Local commands read DATABASE_URL from .env.local (see .dev.vars.example).
 // In CI, DATABASE_URL comes from the environment instead.
-if (!process.env.DATABASE_URL && existsSync(".env.local")) process.loadEnvFile(".env.local");
+// Local settings live in .dev.vars (not .env.local, which OpenNext would bundle into the Worker).
+if (!process.env.DATABASE_URL && existsSync(".dev.vars")) process.loadEnvFile(".dev.vars");
 
 // Migrations are generated from src/db/schema.ts and committed in drizzle/.
 export default defineConfig({

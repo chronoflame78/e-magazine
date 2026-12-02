@@ -1,0 +1,174 @@
+// Tests for the public query functions (reading-pages D8, D9). Each test builds its own
+// data inside a rolled-back transaction; slugs are prefixed "qt-" to avoid seed data.
+import { describe, expect, it } from "vitest";
+import * as s from "@/db/schema";
+import { dbUp, inRollback, type Tx } from "@/db/test-utils";
+import { getArticle, getCategoryBySlug, listArticles, lookupArticle } from "./public";
+
+type Publish = "published" | "draft" | "future";
+
+const PAST = new Date("2020-01-01T00:00:00Z");
+const FUTURE = new Date("2099-01-01T00:00:00Z");
+
+async function category(tx: Tx, slug: string, parentId?: number) {
+  const [c] = await tx.insert(s.categories).values({ parentId }).returning();
+  await tx.insert(s.categoryTranslations).values([
+    { categoryId: c.id, locale: "vi", name: `VI ${slug}`, slug: `qt-${slug}` },
+    { categoryId: c.id, locale: "en", name: `EN ${slug}`, slug: `qt-${slug}-en` },
+  ]);
+  return c.id;
+}
+
+/** An article with the given state per language (omit a language for no translation). */
+async function article(tx: Tx, categoryId: number, name: string, states: Partial<Record<s.Locale, Publish>>, publishedAt = PAST) {
+  const [a] = await tx.insert(s.articles).values({ categoryId }).returning();
+  for (const [locale, state] of Object.entries(states) as [s.Locale, Publish][]) {
+    await tx.insert(s.articleTranslations).values({
+      articleId: a.id,
+      locale,
+      slug: `qt-${name}-${locale}`,
+      title: `${name} ${locale}`,
+      bodyJson: {},
+      bodyHtml: `<p>${name}</p>`,
+      status: state === "draft" ? "draft" : "published",
+      publishedAt: state === "draft" ? null : state === "future" ? FUTURE : publishedAt,
+    });
+  }
+  return a.id;
+}
+
+const ids = (r: { items: { id: number }[] }) => r.items.map((i) => i.id);
+
+describe.skipIf(!dbUp)("listArticles", () => {
+  it("returns only published translations in the requested language, newest first", () =>
+    inRollback(async (tx) => {
+      const cat = await category(tx, "list");
+      const both = await article(tx, cat, "both", { vi: "published", en: "published" }, new Date("2021-01-01Z"));
+      const viOnly = await article(tx, cat, "vionly", { vi: "published", en: "draft" }, new Date("2022-01-01Z"));
+      await article(tx, cat, "draft", { vi: "draft" });
+      await article(tx, cat, "future", { vi: "future" });
+
+      const vi = await listArticles(tx, { locale: "vi", categoryId: cat });
+      expect(ids(vi)).toEqual([viOnly, both]);
+      expect(vi.total).toBe(2);
+
+      const en = await listArticles(tx, { locale: "en", categoryId: cat });
+      expect(ids(en)).toEqual([both]);
+      expect(en.items[0]).toMatchObject({ slug: "qt-both-en", title: "both en", category: { name: "EN list", slug: "qt-list-en" } });
+    }));
+
+  it("includes subcategory articles in the parent category", () =>
+    inRollback(async (tx) => {
+      const parent = await category(tx, "parent");
+      const child = await category(tx, "child", parent);
+      const inParent = await article(tx, parent, "p", { vi: "published" }, new Date("2021-01-01Z"));
+      const inChild = await article(tx, child, "c", { vi: "published" }, new Date("2022-01-01Z"));
+      expect(ids(await listArticles(tx, { locale: "vi", categoryId: parent }))).toEqual([inChild, inParent]);
+      expect(ids(await listArticles(tx, { locale: "vi", categoryId: child }))).toEqual([inChild]);
+    }));
+
+  it("filters by author and tag, and can exclude an article", () =>
+    inRollback(async (tx) => {
+      const cat = await category(tx, "filters");
+      const a1 = await article(tx, cat, "a1", { vi: "published" });
+      const a2 = await article(tx, cat, "a2", { vi: "published" });
+      const [author] = await tx.insert(s.authors).values({ name: "QT", slug: "qt-author" }).returning();
+      const [tag] = await tx.insert(s.tags).values({}).returning();
+      await tx.insert(s.articleAuthors).values({ articleId: a1, authorId: author.id });
+      await tx.insert(s.articleTags).values({ articleId: a2, tagId: tag.id });
+
+      expect(ids(await listArticles(tx, { locale: "vi", authorId: author.id }))).toEqual([a1]);
+      expect(ids(await listArticles(tx, { locale: "vi", tagId: tag.id }))).toEqual([a2]);
+      expect(ids(await listArticles(tx, { locale: "vi", categoryId: cat, excludeArticleId: a1 }))).toEqual([a2]);
+    }));
+
+  it("paginates with limit/offset and reports the full total", () =>
+    inRollback(async (tx) => {
+      const cat = await category(tx, "paging");
+      for (let i = 0; i < 5; i++) await article(tx, cat, `p${i}`, { vi: "published" }, new Date(Date.UTC(2021, 0, 1 + i)));
+      const page2 = await listArticles(tx, { locale: "vi", categoryId: cat, limit: 2, offset: 2 });
+      expect(page2.total).toBe(5);
+      expect(page2.items.map((i) => i.slug)).toEqual(["qt-p2-vi", "qt-p1-vi"]);
+      expect(page2.items[0].publishedAt).toBe("2021-01-03T00:00:00.000Z"); // JSON-safe string
+    }));
+});
+
+describe.skipIf(!dbUp)("lookupArticle", () => {
+  it("finds a published article with the ids its cache tags need", () =>
+    inRollback(async (tx) => {
+      const parent = await category(tx, "lp");
+      const cat = await category(tx, "lc", parent);
+      const id = await article(tx, cat, "look", { vi: "published" });
+      const [author] = await tx.insert(s.authors).values({ name: "QT", slug: "qt-look-author" }).returning();
+      await tx.insert(s.articleAuthors).values({ articleId: id, authorId: author.id });
+
+      expect(await lookupArticle(tx, "vi", "qt-look-vi")).toEqual({
+        kind: "found", articleId: id, categoryId: cat, parentCategoryId: parent, authorIds: [author.id], tagIds: [], heroMediaId: null,
+      });
+    }));
+
+  it("doesn't find drafts, future articles, or the slug in the wrong language", () =>
+    inRollback(async (tx) => {
+      const cat = await category(tx, "hidden");
+      await article(tx, cat, "d", { vi: "draft" });
+      await article(tx, cat, "f", { vi: "future" });
+      await article(tx, cat, "x", { en: "published" });
+      expect(await lookupArticle(tx, "vi", "qt-d-vi")).toBeNull();
+      expect(await lookupArticle(tx, "vi", "qt-f-vi")).toBeNull();
+      expect(await lookupArticle(tx, "vi", "qt-x-en")).toBeNull();
+    }));
+
+  it("redirects an old slug to the current one, unless the article is no longer published", () =>
+    inRollback(async (tx) => {
+      const cat = await category(tx, "hist");
+      const live = await article(tx, cat, "live", { en: "published" });
+      const gone = await article(tx, cat, "gone", { en: "draft" });
+      await tx.insert(s.articleSlugHistory).values([
+        { articleId: live, locale: "en", slug: "qt-live-old" },
+        { articleId: gone, locale: "en", slug: "qt-gone-old" },
+      ]);
+      expect(await lookupArticle(tx, "en", "qt-live-old")).toEqual({ kind: "redirect", slug: "qt-live-en" });
+      expect(await lookupArticle(tx, "en", "qt-gone-old")).toBeNull();
+    }));
+});
+
+describe.skipIf(!dbUp)("getArticle", () => {
+  it("lists only published translations as alternates (for the switcher and hreflang)", () =>
+    inRollback(async (tx) => {
+      const cat = await category(tx, "alt");
+      const both = await article(tx, cat, "both", { vi: "published", en: "published" });
+      const viOnly = await article(tx, cat, "half", { vi: "published", en: "draft" });
+
+      expect((await getArticle(tx, "vi", both))?.alternates).toEqual({ vi: "/vi/qt-both-vi", en: "/en/qt-both-en" });
+      expect((await getArticle(tx, "vi", viOnly))?.alternates).toEqual({ vi: "/vi/qt-half-vi" });
+      expect(await getArticle(tx, "en", viOnly)).toBeNull();
+    }));
+
+  it("returns authors in byline order and the category breadcrumb", () =>
+    inRollback(async (tx) => {
+      const parent = await category(tx, "bp");
+      const cat = await category(tx, "bc", parent);
+      const id = await article(tx, cat, "byline", { vi: "published" });
+      const [a, b] = await tx.insert(s.authors).values([{ name: "Second", slug: "qt-second" }, { name: "First", slug: "qt-first" }]).returning();
+      await tx.insert(s.articleAuthors).values([
+        { articleId: id, authorId: a.id, position: 1 },
+        { articleId: id, authorId: b.id, position: 0 },
+      ]);
+      const view = await getArticle(tx, "vi", id);
+      expect(view?.authors.map((x) => x.name)).toEqual(["First", "Second"]);
+      expect(view?.category).toMatchObject({ name: "VI bc", slug: "qt-bc" });
+      expect(view?.parentCategory).toMatchObject({ name: "VI bp", slug: "qt-bp" });
+    }));
+});
+
+describe.skipIf(!dbUp)("getCategoryBySlug", () => {
+  it("returns subcategories and both languages' URLs", () =>
+    inRollback(async (tx) => {
+      const parent = await category(tx, "cat");
+      await category(tx, "sub", parent);
+      const view = await getCategoryBySlug(tx, "vi", "qt-cat");
+      expect(view?.children.map((c) => c.slug)).toEqual(["qt-sub"]);
+      expect(view?.alternates).toEqual({ vi: "/vi/category/qt-cat", en: "/en/category/qt-cat-en" });
+      expect(await getCategoryBySlug(tx, "en", "qt-cat")).toBeNull(); // Vietnamese slug in English URL
+    }));
+});

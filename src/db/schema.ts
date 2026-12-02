@@ -21,9 +21,9 @@ import {
 // Enums and shared column helpers
 // ---------------------------------------------------------------------------
 
-export const LOCALES = ["vi", "en"] as const;
-export type Locale = (typeof LOCALES)[number];
-export const DEFAULT_LOCALE: Locale = "vi";
+// Relative import with extension: this file is also loaded directly by Node (scripts/seed.ts).
+import { LOCALES } from "../lib/locales.ts";
+export { DEFAULT_LOCALE, LOCALES, type Locale } from "../lib/locales.ts";
 
 export const localeEnum = pgEnum("locale", LOCALES);
 export const publishStatusEnum = pgEnum("publish_status", ["draft", "published", "archived"]);

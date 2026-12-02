@@ -209,7 +209,7 @@ Index on `tag_id` for tag pages.
 | `src/db/client.ts` | changed | `drizzle(client, { schema })` |
 | `src/lib/slug.ts` | new | `slugify(text)`: NFD normalize, `đ/Đ` → `d`, strip marks, lowercase, non-alphanumerics → `-`, trim; `isValidSlug(slug)` |
 | `drizzle/0000_*.sql` | new, generated | First migration |
-| `scripts/seed.ts` | new | Dev-only sample data: 3 categories (one nested), 2 authors, 2 tags, 3 media rows (placeholder R2 keys), 3 articles: one published in both languages with an old English slug in history, one published in Vietnamese with an English draft, one Vietnamese-only draft. Wipes content tables first. Refuses to run unless `DATABASE_URL` points at `localhost`. Run with `node scripts/seed.ts` (Node 24 runs TypeScript natively; no new dependency). |
+| `scripts/seed.ts` | new | Dev-only sample data: 3 categories (one nested), 2 authors, 2 tags, 3 media rows (placeholder SVGs in `public/dev-media/seed/`, added by reading-pages), 3 articles plus 13 short Food articles for pagination (added by reading-pages): one published in both languages with an old English slug in history, one published in Vietnamese with an English draft, one Vietnamese-only draft. Wipes content tables first. Refuses to run unless `DATABASE_URL` points at `localhost`. Run with `node scripts/seed.ts` (Node 24 runs TypeScript natively; no new dependency). |
 | `vitest.config.mts`, `src/lib/slug.test.ts`, `src/db/schema.test.ts` | new | See *Verification* |
 | `package.json` | changed | `test`, `test:watch`, `db:seed` scripts; `vitest` dev dependency |
 | `drizzle.config.ts` | changed | Loads `.env.local` when `DATABASE_URL` isn't set |
@@ -232,7 +232,7 @@ names later features must use, and which writes must revalidate what:
 
 | Write | Revalidates |
 |---|---|
-| article or its translation | `article:<id>`, `category:<category_id>`, `home`, every `tag:<id>` and `author:<id>` it has |
+| article or its translation | `article:<id>`, `category:<category_id>`, `home`, `locale:<locale>`, every `tag:<id>` and `author:<id>` it has, **and `revalidatePath` for each of its URLs** (reading-pages: cached 404s carry no tags) |
 | category or its translation | `category:<id>`, its parent's tag, `nav` (menus) |
 | author | `author:<id>` (article pages show bylines, so they also carry `author:<id>`) |
 | tag | `tag:<id>` |

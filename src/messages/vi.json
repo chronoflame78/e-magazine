@@ -1,0 +1,48 @@
+{
+  "site": {
+    "name": "E-Magazine",
+    "tagline": "Văn hoá, du lịch, ẩm thực và lịch sử Việt Nam",
+    "description": "Tạp chí trực tuyến về văn hoá, du lịch, ẩm thực, lịch sử và nghệ thuật Việt Nam."
+  },
+  "nav": {
+    "menu": "Chuyên mục",
+    "home": "Trang chủ",
+    "skipToContent": "Bỏ qua đến nội dung"
+  },
+  "switcher": {
+    "label": "Ngôn ngữ",
+    "vi": "Tiếng Việt",
+    "en": "English",
+    "unavailable": "Chưa có bản tiếng Anh"
+  },
+  "article": {
+    "by": "Bài",
+    "and": "và",
+    "publishedOn": "Đăng ngày",
+    "tags": "Thẻ",
+    "related": "Bài liên quan",
+    "credits": "Thực hiện"
+  },
+  "list": {
+    "latest": "Mới nhất",
+    "seeAll": "Xem tất cả",
+    "empty": "Chưa có bài viết nào.",
+    "subcategories": "Chuyên mục con",
+    "articlesBy": "Bài viết của {name}",
+    "taggedWith": "Bài viết gắn thẻ “{name}”",
+    "pageOf": "Trang {page} / {total}"
+  },
+  "pagination": {
+    "label": "Phân trang",
+    "previous": "Trang trước",
+    "next": "Trang sau"
+  },
+  "notFound": {
+    "title": "Không tìm thấy trang",
+    "body": "Trang bạn tìm không tồn tại hoặc đã bị gỡ.",
+    "backHome": "Về trang chủ"
+  },
+  "footer": {
+    "rights": "Bảo lưu mọi quyền."
+  }
+}
