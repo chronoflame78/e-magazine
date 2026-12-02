@@ -1,23 +1,10 @@
 import type { Metadata } from "next";
-import { Be_Vietnam_Pro, Noto_Serif } from "next/font/google";
 import type { ReactNode } from "react";
 import { DEFAULT_LOCALE, getMessages, hasLocale } from "@/lib/i18n";
+import { sans, serif } from "@/lib/fonts";
 import { siteUrl } from "@/lib/seo";
 import "../globals.css";
 
-// Both fonts include Vietnamese glyphs; next/font self-hosts them (no Google request at runtime).
-const sans = Be_Vietnam_Pro({
-  subsets: ["latin", "vietnamese"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-be-vietnam",
-  display: "swap",
-});
-const serif = Noto_Serif({
-  subsets: ["latin", "vietnamese"],
-  weight: ["400", "600", "700"],
-  variable: "--font-noto-serif",
-  display: "swap",
-});
 
 type Props = { children: ReactNode; params: Promise<{ locale: string }> };
 

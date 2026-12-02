@@ -18,7 +18,10 @@
 		"SITE_URL": "https://e-magazine.gaovanthet555.workers.dev",
 		"MEDIA_BASE_URL": "/dev-media",
 		// "off" while the site holds sample data; "on" once real content is in (design D2, D8).
-		"SITE_INDEXING": "off"
+		"SITE_INDEXING": "off",
+		// Admin login (docs/features/admin/design.md). ADMIN_PASSWORD_HASH and SESSION_SECRET
+		// are Worker secrets: set them with `pnpm admin:set-password`, never here.
+		"ADMIN_USERNAME": "admin"
 	},
 	"services": [
 		{

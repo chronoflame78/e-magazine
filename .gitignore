@@ -54,3 +54,6 @@ next-env.d.ts
 
 # Production database connection string (deployment D7)
 .prod.vars
+
+# Admin password input for scripts/admin-password.ts (delete after use)
+.admin-password

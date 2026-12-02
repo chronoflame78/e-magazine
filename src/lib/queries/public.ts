@@ -234,11 +234,21 @@ export type ArticleView = {
   alternates: Alternates;
 };
 
-export async function getArticle(db: Queryable, locale: Locale, articleId: number): Promise<ArticleView | null> {
+/**
+ * `includeUnpublished` is for the admin's draft preview only (admin design D13): the
+ * requested translation is returned whatever its status. Alternates still list only
+ * published translations, as on the public page.
+ */
+export async function getArticle(
+  db: Queryable,
+  locale: Locale,
+  articleId: number,
+  options: { includeUnpublished?: boolean } = {},
+): Promise<ArticleView | null> {
   const row = await db.query.articles.findFirst({
     where: eq(articles.id, articleId),
     with: {
-      translations: { where: (t) => isPublished(t) },
+      translations: options.includeUnpublished ? true : { where: (t) => isPublished(t) },
       category: { with: { translations: true, parent: { with: { translations: true } } } },
       hero: { with: { translations: true } },
       authors: { orderBy: (a) => [asc(a.position)], with: { author: true } },
@@ -263,7 +273,7 @@ export async function getArticle(db: Queryable, locale: Locale, articleId: numbe
     credits: translation.credits,
     seoTitle: translation.seoTitle,
     seoDescription: translation.seoDescription,
-    publishedAt: iso(translation.publishedAt),
+    publishedAt: iso(translation.publishedAt ?? translation.updatedAt),
     updatedAt: iso(translation.updatedAt),
     category: { id: row.category.id, name: categoryName?.name ?? "", slug: categoryName?.slug ?? "" },
     parentCategory: parent && parentName ? { id: parent.id, name: parentName.name, slug: parentName.slug } : null,
@@ -282,7 +292,11 @@ export async function getArticle(db: Queryable, locale: Locale, articleId: numbe
           credit: row.hero.credit,
         }
       : null,
-    alternates: Object.fromEntries(row.translations.map((t) => [t.locale, `/${t.locale}/${t.slug}`])),
+    alternates: Object.fromEntries(
+      row.translations
+        .filter((t) => t.status === "published" && t.publishedAt && t.publishedAt <= new Date())
+        .map((t) => [t.locale, `/${t.locale}/${t.slug}`]),
+    ),
   };
 }
 

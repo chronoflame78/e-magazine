@@ -19,6 +19,8 @@ Status: **implemented** (approved 2026-12-02; Q1–Q4 answered with the recommen
   while the article was still unpublished is cached as a 404, and that 404 carries no
   tags. Recorded here for the admin feature.
 - **`pnpm typecheck` runs `next typegen` first**, so generated route types are never stale.
+- **Article markup lives in `src/components/ArticleView.tsx`** (moved there by the admin
+  feature), shared by the public article page and the admin draft preview.
 
 Not in this feature: the admin, media upload / image resizing, search, homepage
 curation (featured stories), RSS, the writable page cache and deployment.

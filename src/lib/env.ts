@@ -17,6 +17,11 @@ export type AppEnv = {
   MEDIA_BASE_URL?: string;
   /** "on" lets search engines index the site; anything else hides it (deployment D2). */
   SITE_INDEXING?: string;
+  /** Admin login (docs/features/admin/design.md): the username is a plain variable… */
+  ADMIN_USERNAME?: string;
+  /** …the password hash and the session signing key are Worker secrets. */
+  ADMIN_PASSWORD_HASH?: string;
+  SESSION_SECRET?: string;
 };
 
 export function indexingEnabled(): boolean {

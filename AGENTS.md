@@ -13,7 +13,8 @@ language.
 
 **Status:** live at https://e-magazine.gaovanthet555.workers.dev with sample data,
 hidden from search engines (`docs/features/deployment/design.md`). Reading pages and
-content model are done; the admin is next.
+content model are done. The admin works locally (`docs/features/admin/design.md`) and is
+not deployed yet; image upload (media library) is next.
 
 ## Hard constraint: Cloudflare Workers **Free** plan
 
@@ -50,7 +51,7 @@ The project must run on the Workers Free plan. Every decision answers to these l
 | Hosting | Cloudflare Workers via OpenNext (`@opennextjs/cloudflare`) |
 | Database | PostgreSQL: Neon in production via **Hyperdrive**; Docker locally (port **54329**) |
 | ORM / migrations | Drizzle ORM + `postgres` (postgres.js); `drizzle-kit` for migrations |
-| Admin auth | **Cloudflare Access** in front of `/admin` (no auth code in the app bundle) |
+| Admin auth | One account: `ADMIN_USERNAME` var + `ADMIN_PASSWORD_HASH` (PBKDF2) and `SESSION_SECRET` Worker secrets; signed session cookie |
 | Rich-text editor | Tiptap, client-side only, in the admin |
 | Article bodies | Sanitized HTML, produced once at save time, stored per locale |
 | Media | Cloudflare R2 (browser uploads straight to R2 via signed URL) + Cloudflare Images resizing |
@@ -68,7 +69,8 @@ src/
     [locale]/          public site: home, article (`[slug]`), category, author, tag
     sitemap.ts, robots.ts
     api/health/        liveness check (app + database)
-    admin/             custom admin (planned), protected by Cloudflare Access
+    admin/             admin (own root layout, never cached): login, articles, categories, authors, tags, preview
+      actions.ts       all Server Actions; each calls requireAdminAction() first
   components/          page building blocks; LanguageSwitcher is the only client component
   db/
     client.ts          getDb(): per-request Drizzle client (Hyperdrive or DATABASE_URL)
@@ -105,11 +107,12 @@ docker-compose.yml     local Postgres
 | `pnpm db:seed` | Replace local content with sample data (refuses non-local databases) |
 | `pnpm db:studio` | Drizzle Studio (local DB browser) |
 | `pnpm test` | Vitest: unit + database tests (need `pnpm db:up` + `pnpm db:migrate`, otherwise skipped with a warning) |
-| `pnpm test:e2e` | Playwright against a fresh `pnpm preview` (needs `pnpm db:seed`; port 8787 must be free) |
+| `pnpm test:e2e` | Playwright against a fresh `pnpm preview` (needs `pnpm db:seed`; port 8787 free; admin tests need `E2E_ADMIN_PASSWORD` in `.dev.vars`) |
 | `pnpm cf-typegen` | Regenerate `cloudflare-env.d.ts` after changing `wrangler.jsonc` |
 | `pnpm measure <url>` | Cold/warm timing and cache headers per page type |
 | `pnpm db:migrate:prod` | Apply migrations to production (reads `.prod.vars`) |
 | `pnpm db:seed:prod --yes` | Wipe production content and load sample data (refused once `SITE_INDEXING` is `on`) |
+| `pnpm admin:set-password [--local] [--rotate-session]` | Hash `.admin-password` (gitignored; delete after) into `.dev.vars`, or into the Worker secrets |
 | `pnpm deploy` | Build and deploy the production Worker |
 
 If the database tests print "skipped", say so; don't report them as passed.
@@ -164,12 +167,24 @@ only in `pnpm preview`.
   and every admin write revalidates the tags it affects. An untagged query or a write
   without revalidation means published edits silently don't appear.
 
-### Admin and security
-- `/admin` is protected by Cloudflare Access at the edge, **and** every admin route and
-  server action also verifies the Access JWT (`Cf-Access-Jwt-Assertion`) in code.
-  The `*.workers.dev` URL bypasses Access unless disabled, so don't rely on the edge alone.
-- Drafts and unpublished articles are never readable by public routes.
-- Article HTML is sanitized on save, on the server. Never render unsanitized input.
+### Admin and security (docs/features/admin/design.md)
+- **Every admin page calls `requireAdminPage()` and every Server Action calls
+  `requireAdminAction()` first.** A layout check alone is not enough: Server Actions can
+  be POSTed directly. An e2e test replays an action without the cookie.
+- The session cookie is `__Host-admin_session`. Every `cookies().set` for it, including
+  clearing it, must pass `httpOnly, secure, sameSite: "strict", path: "/"`: browsers ignore
+  changes to `__Host-` cookies without them (`cookies().delete()` silently fails).
+- Login fails closed when `ADMIN_PASSWORD_HASH` or `SESSION_SECRET` is missing, and is
+  rate-limited through the `admin_login_attempts` table.
+- Article HTML is **never parsed or accepted from the browser**: the server renders it
+  from the Tiptap JSON with an allow-list (`src/lib/richtext/render.ts`). Adding a node
+  or mark means adding it there, with tests.
+- Timestamps that queries compare with `now()` (like `published_at`) are set with the
+  database clock (`sql` template `now()`), never the Worker's `new Date()`.
+- Saves invalidate with `updateTag` + `revalidatePath` for old **and** new values. The
+  tag write lands ~0.3 s after the response, so tests poll briefly.
+- Drafts and unpublished articles are never readable by public routes; the preview is
+  admin-only and uncached.
 
 ### Runtime constraints (Workers)
 - No native Node modules (`sharp`, `canvas`, native `bcrypt`). Check before adding a dependency.

@@ -23,10 +23,14 @@
     "test:e2e": "playwright test",
     "db:migrate:prod": "drizzle-kit migrate --config drizzle.prod.config.ts",
     "db:seed:prod": "node scripts/seed.ts --target prod",
-    "measure": "node scripts/measure.ts"
+    "measure": "node scripts/measure.ts",
+    "admin:set-password": "node scripts/admin-password.ts"
   },
   "dependencies": {
     "@opennextjs/cloudflare": "^1.20.19",
+    "@tiptap/pm": "^3.35.1",
+    "@tiptap/react": "^3.35.1",
+    "@tiptap/starter-kit": "^3.35.1",
     "drizzle-orm": "^0.45.4",
     "next": "16.4.6",
     "postgres": "^4.2.0",

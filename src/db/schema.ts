@@ -4,6 +4,7 @@
 // `*_translations` table with one row per (entity, locale) for translatable text.
 import { relations, sql } from "drizzle-orm";
 import {
+  boolean,
   check,
   index,
   integer,
@@ -345,3 +346,21 @@ export const articleTagsRelations = relations(articleTags, ({ one }) => ({
   article: one(articles, { fields: [articleTags.articleId], references: [articles.id] }),
   tag: one(tags, { fields: [articleTags.tagId], references: [tags.id] }),
 }));
+
+// ---------------------------------------------------------------------------
+// Admin login attempts (rate limiting). Design: docs/features/admin/design.md (D5)
+// ---------------------------------------------------------------------------
+
+export const adminLoginAttempts = pgTable(
+  "admin_login_attempts",
+  {
+    id: id(),
+    ip: text("ip").notNull(),
+    succeeded: boolean("succeeded").notNull(),
+    attemptedAt: timestamp("attempted_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("admin_login_attempts_time_idx").on(t.attemptedAt),
+    index("admin_login_attempts_ip_time_idx").on(t.ip, t.attemptedAt),
+  ],
+);

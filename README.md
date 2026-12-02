@@ -25,8 +25,9 @@ Built to run on the **Cloudflare Workers Free plan**.
 **Editors** (custom admin at `/admin`)
 - Write and edit articles in both languages, with a rich-text editor (Tiptap)
 - Drafts and publishing
-- Image upload to Cloudflare R2
-- Categories, authors, navigation
+- Draft preview; archive instead of delete
+- Categories, authors, tags
+- Image upload to Cloudflare R2 (next: media library)
 
 **Not planned for now:** print-issue archive, comments, newsletter, paywall, ads.
 
@@ -38,7 +39,7 @@ Built to run on the **Cloudflare Workers Free plan**.
 | Hosting | **Cloudflare Workers** via **OpenNext** | Free plan, global edge |
 | Database | **PostgreSQL** (Neon in production, Docker locally) | Relational fit for articles, categories, authors, translations |
 | DB access | **Drizzle ORM** + postgres.js, through **Cloudflare Hyperdrive** | Light on CPU and startup time; Hyperdrive pools connections |
-| Admin login | **Cloudflare Access** | Free for small teams; keeps auth code out of the bundle |
+| Admin login | One account (username + password hash as Worker secrets), signed cookie | Single editor; nothing to manage |
 | Editor | **Tiptap** (in the browser) | Browser code doesn't count toward the Worker size limit |
 | Media | **Cloudflare R2** + **Cloudflare Images** | No egress fees; resizing without `sharp` |
 | i18n | Plain dictionaries + per-locale content rows | A few dozen UI strings don't need a library |
@@ -93,6 +94,22 @@ try WSL.
 | `pnpm db:seed` | Load local sample data |
 | `pnpm deploy` | Deploy to Cloudflare |
 
+## Admin
+
+`/admin`, one account. Username: `ADMIN_USERNAME` in `wrangler.jsonc` (default `admin`).
+
+Set or change the password:
+
+```bash
+# put the password in .admin-password (gitignored, one line), then:
+pnpm admin:set-password --local    # local login (.dev.vars)
+pnpm admin:set-password            # production (Worker secret, applies immediately)
+rm .admin-password
+```
+
+Add `--rotate-session` to sign out every browser. Five wrong passwords from one IP
+(or 20 in total) lock logins for 15 minutes.
+
 ## Deployment
 
 One environment: production, on the Workers Free plan. First-time setup is in
@@ -113,7 +130,7 @@ Cloudflare resources to create when we first deploy:
 - **Neon** Postgres (Singapore) behind **Hyperdrive** `e-magazine-db` (query caching off)
 - **R2** bucket `e-magazine-cache` (page cache), **D1** `e-magazine-tags` (cache tags),
   Durable Object `DOQueueHandler` (time-based refresh)
-- Later: R2 bucket for media; **Cloudflare Access** protecting `/admin`
+- Later: R2 bucket for media
 
 ## Project docs
 

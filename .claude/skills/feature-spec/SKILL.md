@@ -32,7 +32,7 @@ Invoke this skill when the change touches any of:
 - **caching and revalidation** — cache tags, `revalidateTag` calls after admin
   writes, `revalidate` settings, the OpenNext cache configuration, what is static
   versus dynamic;
-- **admin access and security** — Cloudflare Access, JWT verification, draft
+- **admin access and security** — login and sessions, the Server Action guard, draft
   visibility, HTML sanitization, signed upload URLs: anything that decides who can
   read or write what;
 - **the Workers CPU budget** — anything that adds server work per request, or a heavy
@@ -210,8 +210,8 @@ Postgres inside rolled-back transactions (see `src/db/schema.test.ts`). Playwrig
 (end-to-end) is planned; the first feature that needs it proposes adding it in its
 design doc.
 
-- **Logic, queries, sanitization, admin JWT checks** → Vitest. Security gets a test:
-  a request without a valid Access JWT must not reach an admin action, and public
+- **Logic, queries, HTML rendering, session checks** → Vitest. Security gets a test:
+  a request without a valid session must not reach an admin action, and public
   routes must not return drafts.
 - **Reader and editor flows across pages** → Playwright: the article renders in both
   languages, the switcher lands on the same article, a published edit appears after
