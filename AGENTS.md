@@ -137,6 +137,10 @@ only in `pnpm preview`.
 - Translatable text goes in the entity's `*_translations` table, one row per locale.
 - The Postgres client needs `max` > 1: concurrent queries on one connection hang
   through Hyperdrive in production (see deployment design).
+- **Never run more than 5 queries at once in one request** (the client's `max`), counting
+  the layout's queries too. Extra ones are pipelined and the page hangs in production only
+  (local Postgres is fine). Never `Promise.all` over a list that grows with the data (one
+  query per category, per tag…); write one query instead (see `getHome`).
 - Use `getDb()` per request. Never keep a database client in module scope: Workers
   must not share I/O objects across requests.
 

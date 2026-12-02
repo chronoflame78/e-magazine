@@ -73,8 +73,12 @@ export type ListFilter = {
   authorId?: number;
   tagId?: number;
   excludeArticleId?: number;
+  /** Only these articles (home sections). */
+  articleIds?: number[];
   limit?: number;
   offset?: number;
+  /** false skips the count query when the total isn't needed (returns total: -1). */
+  countTotal?: boolean;
 };
 
 export async function listArticles(db: Queryable, filter: ListFilter): Promise<{ items: ArticleCard[]; total: number }> {
@@ -116,6 +120,10 @@ export async function listArticles(db: Queryable, filter: ListFilter): Promise<{
   if (filter.excludeArticleId !== undefined) {
     conditions.push(sql`${articles.id} <> ${filter.excludeArticleId}`);
   }
+  if (filter.articleIds !== undefined) {
+    if (filter.articleIds.length === 0) return { items: [], total: 0 };
+    conditions.push(inArray(articles.id, filter.articleIds));
+  }
   const where = and(...conditions);
 
   const [rows, [{ total }]] = await Promise.all([
@@ -151,7 +159,9 @@ export async function listArticles(db: Queryable, filter: ListFilter): Promise<{
       .orderBy(desc(t.publishedAt), desc(articles.id))
       .limit(limit)
       .offset(offset),
-    db.select({ total: count() }).from(t).innerJoin(articles, eq(articles.id, t.articleId)).where(where),
+    filter.countTotal === false
+      ? Promise.resolve([{ total: -1 }])
+      : db.select({ total: count() }).from(t).innerJoin(articles, eq(articles.id, t.articleId)).where(where),
   ]);
 
   return {
@@ -431,15 +441,37 @@ export type HomeView = {
   sections: { category: Link & { id: number }; items: ArticleCard[] }[];
 };
 
-/** Lead story, the next 12 newest, then 3 newest per top-level category (Q4). */
+/** Ids of the newest published articles per top-level category (subcategories included), in one query. */
+export async function newestPerTopCategory(db: Queryable, locale: Locale, perCategory: number): Promise<{ id: number; topCategoryId: number }[]> {
+  const t = articleTranslations;
+  const ranked = db
+    .select({
+      id: articles.id,
+      topCategoryId: sql<number>`coalesce(${categories.parentId}, ${categories.id})`.as("top_category_id"),
+      rank: sql<number>`row_number() over (partition by coalesce(${categories.parentId}, ${categories.id}) order by ${t.publishedAt} desc, ${articles.id} desc)`.as("rank"),
+    })
+    .from(t)
+    .innerJoin(articles, eq(articles.id, t.articleId))
+    .innerJoin(categories, eq(categories.id, articles.categoryId))
+    .where(and(eq(t.locale, locale), isPublished(t)))
+    .as("ranked");
+  return db.select({ id: ranked.id, topCategoryId: ranked.topCategoryId }).from(ranked).where(lte(ranked.rank, perCategory));
+}
+
+/**
+ * Lead story, the next 12 newest, then 3 newest per top-level category (Q4).
+ * A fixed number of queries whatever the number of categories, never more than 3 at
+ * once: more concurrent queries than the client's `max` connections get pipelined,
+ * which hangs through Hyperdrive in production (see src/db/client.ts).
+ */
 export async function getHome(db: Queryable, locale: Locale): Promise<HomeView> {
-  const [{ items }, nav] = await Promise.all([listArticles(db, { locale, limit: 13 }), getNavCategories(db, locale)]);
-  const sections = await Promise.all(
-    nav.map(async (c) => ({
-      category: { id: c.id, name: c.name, slug: c.slug },
-      items: (await listArticles(db, { locale, categoryId: c.id, limit: 3 })).items,
-    })),
-  );
+  const [{ items }, nav] = await Promise.all([listArticles(db, { locale, limit: 13, countTotal: false }), getNavCategories(db, locale)]);
+  const picks = await newestPerTopCategory(db, locale, 3);
+  const { items: cards } = await listArticles(db, { locale, articleIds: picks.map((p) => p.id), limit: picks.length || 1, countTotal: false });
+  const sections = nav.map((c) => {
+    const ids = new Set(picks.filter((p) => Number(p.topCategoryId) === c.id).map((p) => p.id));
+    return { category: { id: c.id, name: c.name, slug: c.slug }, items: cards.filter((a) => ids.has(a.id)) };
+  });
   return { lead: items[0] ?? null, latest: items.slice(1), sections: sections.filter((s) => s.items.length > 0) };
 }
 

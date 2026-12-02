@@ -164,6 +164,10 @@ uncompressed). CPU and wall time from `wrangler tail`; response times from
   queries (`Promise.all`) are pipelined, which hung every multi-query page through
   Hyperdrive in production (requests cancelled after up to 204 s). Local Postgres
   didn't reproduce it.
+  **Recurred 2026-12-02**: with 4 top-level categories the home page ran 8 queries at once
+  (one list + one count per section), more than `max`, and `/vi` and `/en` hung again.
+  Fixed by fetching all home sections with a fixed number of queries
+  (`newestPerTopCategory` + one card query); rule added to `AGENTS.md`.
 - **Production scripts use Neon's direct endpoint** (`-pooler` removed in
   `scripts/lib/prod-db.ts`), as recommended for Hyperdrive and migrations.
 - **`scripts/create-hyperdrive.ts`** creates the Hyperdrive config without putting the

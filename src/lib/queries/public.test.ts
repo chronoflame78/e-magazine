@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import * as s from "@/db/schema";
 import { dbUp, inRollback, type Tx } from "@/db/test-utils";
-import { getArticle, getCategoryBySlug, listArticles, lookupArticle } from "./public";
+import { getArticle, getCategoryBySlug, listArticles, lookupArticle, newestPerTopCategory } from "./public";
 
 type Publish = "published" | "draft" | "future";
 
@@ -170,5 +170,31 @@ describe.skipIf(!dbUp)("getCategoryBySlug", () => {
       expect(view?.children.map((c) => c.slug)).toEqual(["qt-sub"]);
       expect(view?.alternates).toEqual({ vi: "/vi/category/qt-cat", en: "/en/category/qt-cat-en" });
       expect(await getCategoryBySlug(tx, "en", "qt-cat")).toBeNull(); // Vietnamese slug in English URL
+    }));
+});
+
+describe.skipIf(!dbUp)("newestPerTopCategory (home sections)", () => {
+  it("picks the newest published articles per top-level category, counting subcategories", () =>
+    inRollback(async (tx) => {
+      const parent = await category(tx, "home-parent");
+      const child = await category(tx, "home-child", parent);
+      const other = await category(tx, "home-other");
+      const day = (d: number) => new Date(Date.UTC(2021, 0, d));
+      const p1 = await article(tx, parent, "hp1", { vi: "published" }, day(1));
+      const c2 = await article(tx, child, "hc2", { vi: "published" }, day(2));
+      const p3 = await article(tx, parent, "hp3", { vi: "published" }, day(3));
+      const c4 = await article(tx, child, "hc4", { vi: "published" }, day(4));
+      await article(tx, child, "hdraft", { vi: "draft" });
+      const o1 = await article(tx, other, "ho1", { vi: "published", en: "published" }, day(1));
+
+      const picks = await newestPerTopCategory(tx, "vi", 3);
+      const of = (top: number) => picks.filter((p) => Number(p.topCategoryId) === top).map((p) => p.id).sort();
+      expect(of(parent)).toEqual([c2, p3, c4].sort()); // p1 is the 4th newest
+      expect(of(other)).toEqual([o1]);
+      expect(of(child)).toEqual([]); // grouped under its parent
+      expect(picks.map((p) => p.id)).not.toContain(p1);
+
+      const en = await newestPerTopCategory(tx, "en", 3);
+      expect(en.filter((p) => [parent, other].includes(Number(p.topCategoryId))).map((p) => p.id)).toEqual([o1]);
     }));
 });
