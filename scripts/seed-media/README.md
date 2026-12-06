@@ -12,3 +12,7 @@ requires that modified versions (these resized copies) stay under the same licen
 
 These are sample data only. Replace them with your own photos before the site goes public
 (`SITE_INDEXING=on`), or keep the credits as they are.
+
+Exception: the `luong-noi-*` photos are the Khuổi Hoa team's own photos, from their draft of
+"Luống Nọi: Where Mist Lingers and the Shuttle Flies" (the Google Doc linked in `manifest.json`).
+They are credited "Khuổi Hoa" and are not under a Commons license.

@@ -206,5 +206,61 @@
     "credit": "Viethavvh / Wikimedia Commons, Public domain",
     "source": "https://commons.wikimedia.org/wiki/File:Den_ong_sao.JPG",
     "license": "Public domain"
+  },
+  "luong-noi-loom": {
+    "width": 1600,
+    "height": 1067,
+    "sizeBytes": 176642,
+    "credit": "Khuổi Hoa",
+    "source": "https://docs.google.com/document/d/1NgmGH82zS46K7NAwQMN42qkrtvt-Ao875x3-5K5oCM4/edit?tab=t.jppsh0h2hluo",
+    "license": "Khuổi Hoa project team (own photos)"
+  },
+  "luong-noi-sign": {
+    "width": 1600,
+    "height": 1067,
+    "sizeBytes": 188756,
+    "credit": "Khuổi Hoa",
+    "source": "https://docs.google.com/document/d/1NgmGH82zS46K7NAwQMN42qkrtvt-Ao875x3-5K5oCM4/edit?tab=t.jppsh0h2hluo",
+    "license": "Khuổi Hoa project team (own photos)"
+  },
+  "luong-noi-geopark-sign": {
+    "width": 1600,
+    "height": 1067,
+    "sizeBytes": 111736,
+    "credit": "Khuổi Hoa",
+    "source": "https://docs.google.com/document/d/1NgmGH82zS46K7NAwQMN42qkrtvt-Ao875x3-5K5oCM4/edit?tab=t.jppsh0h2hluo",
+    "license": "Khuổi Hoa project team (own photos)"
+  },
+  "luong-noi-village": {
+    "width": 1600,
+    "height": 1067,
+    "sizeBytes": 328074,
+    "credit": "Khuổi Hoa",
+    "source": "https://docs.google.com/document/d/1NgmGH82zS46K7NAwQMN42qkrtvt-Ao875x3-5K5oCM4/edit?tab=t.jppsh0h2hluo",
+    "license": "Khuổi Hoa project team (own photos)"
+  },
+  "luong-noi-drying-paddy": {
+    "width": 1600,
+    "height": 1067,
+    "sizeBytes": 501772,
+    "credit": "Khuổi Hoa",
+    "source": "https://docs.google.com/document/d/1NgmGH82zS46K7NAwQMN42qkrtvt-Ao875x3-5K5oCM4/edit?tab=t.jppsh0h2hluo",
+    "license": "Khuổi Hoa project team (own photos)"
+  },
+  "luong-noi-porch": {
+    "width": 1600,
+    "height": 1067,
+    "sizeBytes": 232404,
+    "credit": "Khuổi Hoa",
+    "source": "https://docs.google.com/document/d/1NgmGH82zS46K7NAwQMN42qkrtvt-Ao875x3-5K5oCM4/edit?tab=t.jppsh0h2hluo",
+    "license": "Khuổi Hoa project team (own photos)"
+  },
+  "luong-noi-cultural-house": {
+    "width": 1600,
+    "height": 1067,
+    "sizeBytes": 306946,
+    "credit": "Khuổi Hoa",
+    "source": "https://docs.google.com/document/d/1NgmGH82zS46K7NAwQMN42qkrtvt-Ao875x3-5K5oCM4/edit?tab=t.jppsh0h2hluo",
+    "license": "Khuổi Hoa project team (own photos)"
   }
 }

@@ -1,5 +1,5 @@
 // Sample content for `pnpm db:seed`: original text in Vietnamese and English, with photos
-// from Wikimedia Commons (scripts/seed-media/, credits in manifest.json).
+// from Wikimedia Commons and the Khuổi Hoa team (scripts/seed-media/, credits in manifest.json).
 // The e2e tests rely on a few fixtures, marked "TEST FIXTURE" below; keep their titles,
 // slugs and statuses.
 
@@ -15,7 +15,7 @@ export type CategoryKey =
   | "videos"
   | "arts" | "art" | "architecture" | "craft" | "culture" | "music" | "people" | "museums"
   | "whatson";
-export type AuthorKey = "an" | "bich" | "chau" | "dung" | "ha";
+export type AuthorKey = "an" | "bich" | "chau" | "dung" | "ha" | "khuoiHoa";
 export type TagKey = "heritage" | "nature" | "festivals" | "crafts" | "riverLife";
 
 export const categories: { key: CategoryKey; parent?: CategoryKey; position: number; vi: [string, string]; en: [string, string]; description?: [string, string] }[] = [
@@ -52,6 +52,7 @@ export const authors: { key: AuthorKey; name: string; slug: string; bio: [string
   { key: "chau", name: "Lê Minh Châu", slug: "le-minh-chau", bio: ["Nhà nghiên cứu văn hóa dân gian, sinh ra và lớn lên ở Huế.", "Folk culture researcher, born and raised in Huế."] },
   { key: "dung", name: "Phạm Quốc Dũng", slug: "pham-quoc-dung", bio: ["Nhiếp ảnh gia và người viết, dành phần lớn thời gian trên những con đèo phía Bắc.", "Photographer and writer who spends most of his time on the northern mountain passes."] },
   { key: "ha", name: "Võ Thanh Hà", slug: "vo-thanh-ha", bio: ["Lớn lên bên sông Hậu, viết về Sài Gòn và miền Tây sông nước.", "Grew up on the Hậu River; writes about Saigon and the Mekong Delta."] },
+  { key: "khuoiHoa", name: "Nhóm Khuổi Hoa", slug: "nhom-khuoi-hoa", bio: ["Nhóm sinh viên lớp Thông tin đối ngoại K43, Học viện Báo chí và Tuyên truyền, thực hiện tạp chí văn hóa song ngữ Khuổi Hoa.", "International Communication students (Cohort 43) at the Academy of Journalism and Communication, making the bilingual cultural magazine Khuổi Hoa."] },
 ];
 
 export const tags: { key: TagKey; vi: [string, string]; en: [string, string] }[] = [
@@ -90,6 +91,14 @@ export const photos: Record<string, { vi: [string, string?]; en: [string, string
   "van-mieu-stelae": { vi: ["Những tấm bia tiến sĩ dưới mái nhà bia ở Văn Miếu", "Bia tiến sĩ ở Văn Miếu – Quốc Tử Giám"], en: ["Stelae of doctoral laureates under the stele house roof at the Temple of Literature", "Doctors' stelae at the Temple of Literature"] },
   "den-ong-sao": { vi: ["Trẻ em cầm đèn ông sao trong đêm Trung thu", "Rước đèn ông sao đêm Trung thu"], en: ["Children carrying star lanterns at the Mid-Autumn Festival", "Star lanterns on Mid-Autumn night"] },
   "dong-ho": { vi: ["Tranh Đông Hồ vẽ gà trống và gà mái", "Tranh Đông Hồ tại Bảo tàng Mỹ thuật Việt Nam"], en: ["A Đông Hồ print of a rooster and a hen", "A Đông Hồ print at the Vietnam National Museum of Fine Arts"] },
+  // Luống Nọi: the Khuổi Hoa team's photos; captions from their draft.
+  "luong-noi-sign": { vi: ["Biển đỏ “Khu dân cư nông thôn mới xóm Luống Nọi” dưới mái hiên", "Biển Khu dân cư nông thôn mới xóm Luống Nọi (nay thuộc xóm Cốc Chủ), xã Hà Quảng, tỉnh Cao Bằng"], en: ["A red sign reading “Luống Nọi Hamlet New Rural Residential Area” under an eave", "Signboard for the Luống Nọi Hamlet New Rural Residential Area (now part of Cốc Chủ hamlet), Hà Quảng commune, Cao Bằng province"] },
+  "luong-noi-geopark-sign": { vi: ["Biển chỉ dẫn màu vàng có logo UNESCO ghi “Điểm số 22: Dệt thổ cẩm Luống Nọi”", "Biển chỉ dẫn Điểm số 22: Dệt thổ cẩm Luống Nọi trong Công viên địa chất toàn cầu UNESCO Non nước Cao Bằng"], en: ["A yellow UNESCO direction sign reading “Site No. 22: Luống Nọi Brocade Weaving”", "Directional sign for Site No. 22: Luống Nọi Brocade Weaving in the Non Nước Cao Bằng UNESCO Global Geopark"] },
+  "luong-noi-village": { vi: ["Con đường nhỏ giữa những ngôi nhà, phía sau là núi đá vôi phủ cây xanh", "Một góc Luống Nọi với những ngôi nhà nép giữa núi đá vôi và cây xanh"], en: ["A narrow road between houses, with a green limestone mountain behind", "A corner of Luống Nọi with houses nestled amid limestone mountains and lush greenery"] },
+  "luong-noi-drying-paddy": { vi: ["Người phụ nữ đội nón lá cào thóc phơi trên những tấm bạt đỏ", "Người phụ nữ cào thóc trên sân phơi, nhịp lao động giản dị quen thuộc dưới nắng làng"], en: ["A woman in a conical hat raking paddy spread on red tarps", "A woman raking paddy on the drying yard, a simple, familiar rhythm of labor under the village sun"] },
+  "luong-noi-porch": { vi: ["Cụ bà ngồi trước hiên nhà ngói cạnh chiếc nón lá, nhìn qua tán lá xanh", "Một khoảnh khắc lặng yên trên hiên nhà ở Luống Nọi"], en: ["An elderly woman sitting by a conical hat on the porch of a tiled house, seen through leaves", "A quiet moment on a house porch in Luống Nọi"] },
+  "luong-noi-cultural-house": { vi: ["Thóc phơi trên bạt trước nhà văn hóa xóm, sau lưng là núi đá", "Sân nhà văn hóa xóm được người dân dùng làm sân phơi nông sản mỗi mùa gặt"], en: ["Paddy drying on tarps in front of the village cultural house, below a limestone mountain", "The village cultural house’s courtyard, used by residents as a drying ground each harvest season"] },
+  "luong-noi-loom": { vi: ["Người phụ nữ Tày ngồi dệt bên khung cửi gỗ, cạnh những búi sợi hồng, xanh, vàng", "Người phụ nữ bên khung cửi gỗ truyền thống ở Luống Nọi"], en: ["A Tày woman weaving at a wooden loom beside skeins of pink, green and yellow yarn", "A woman at a traditional wooden loom in Luống Nọi"] },
 };
 
 export type SeedArticle = {
@@ -621,6 +630,66 @@ export const articles: SeedArticle[] = [
         "The prints are made on điệp paper: handmade dó paper brushed with a paste of ground scallop shells, which gives the surface its shimmer. The colours are natural: black from burnt bamboo leaves, yellow from pagoda-tree flowers, red from red ochre. Each colour needs its own carved block, printed one after another.",
         { h2: "Familiar pictures" },
         "“The Mouse Wedding”, “The Sow”, “Chickens”: plain, witty pictures carrying wishes for plenty and many grandchildren. Only a few families in the village still practise the craft, and Đông Hồ prints hang in the Vietnam National Museum of Fine Arts in Hà Nội.",
+      ],
+    },
+  },
+  {
+    // From the Khuổi Hoa team's draft (English original; the Vietnamese is a translation to review).
+    category: "craft", hero: "luong-noi-loom", authors: ["khuoiHoa"], tags: ["heritage", "crafts"], publishedAt: "2026-12-06T07:00:00Z", featured: true,
+    vi: {
+      title: "Luống Nọi: nơi sương vương và thoi đưa", slug: "luong-noi-noi-suong-vuong-va-thoi-dua",
+      excerpt: "Ở Luống Nọi, nghề dệt thổ cẩm của người Tày từng tự nhiên như hơi thở trong mỗi nếp nhà. Muốn chạm vào hồn những tấm vải ấy, phải trở về chính ngôi làng.",
+      body: [
+        "Có những câu chuyện văn hóa không bắt đầu từ hiện vật nằm lặng lẽ trong tủ kính, mà bén rễ ngay trong không gian đã nuôi dưỡng nó qua bao thế hệ. Ở Luống Nọi (nay là xóm Cốc Chủ, xã Hà Quảng, tỉnh Cao Bằng), nghề dệt thổ cẩm của người Tày từng hiện diện tự nhiên như hơi thở trong mỗi nếp nhà, quyện vào nhịp sống gia đình và đôi tay không biết mỏi của người phụ nữ. Muốn chạm vào hồn những tấm vải ấy, phải trở về chính ngôi làng, nơi những lối nhỏ, những sân phơi đầy nắng và nhịp sống thong thả vẫn lặng lẽ giữ lửa cho một nghề truyền thống.",
+        { h2: "Tọa độ di sản giữa vùng non nước" },
+        "Dưới một mái hiên nhỏ, tấm biển đỏ “Khu dân cư nông thôn mới xóm Luống Nọi” nổi bật giữa tán lá xanh. Cách đó không xa, tấm biển chỉ dẫn màu vàng của Công viên địa chất toàn cầu UNESCO đánh dấu Điểm số 22: Dệt thổ cẩm Luống Nọi. Một tấm biển gọi tên vùng đất, tấm kia mở ra câu chuyện di sản. Hành trình lần theo dấu vết thổ cẩm vì thế bắt đầu từ cái tên cũ đã gắn với những khung cửi nơi đây qua bao thăng trầm.",
+        { image: "luong-noi-sign" },
+        { image: "luong-noi-geopark-sign" },
+        "Đi sâu vào làng, cảnh quan làng nghề mở ra với những ngôi nhà nép dọc con đường nhỏ, mái ngói âm dương xen lẫn mái tôn, bao quanh là những vườn đồi xanh mướt. Sau lưng làng, vách đá vôi sừng sững vươn lên nền trời, phác nên vẻ hùng vĩ đặc trưng của non nước Cao Bằng. Sự hài hòa giữa mái nhà, cây xanh và núi đá tạo nên một bức tranh cư trú bình yên, mộc mạc mà bền bỉ.",
+        { image: "luong-noi-village" },
+        "Những lối bê tông quanh co nối mỗi nếp nhà với ruộng, vườn và những khoảng sân rộng. Ở Luống Nọi, ranh giới giữa không gian riêng và đời sống cộng đồng dường như nhòa đi: một con ngõ nhỏ dẫn qua nhiều mái nhà, một khoảng sân vừa là chỗ tụ họp vừa là nơi cùng làm việc đồng áng hằng ngày. Chính trong bầu không khí gắn bó ấy, nghề dệt thổ cẩm được gieo mầm và nuôi dưỡng. Đằng sau mỗi sợi vải không chỉ là sợi chỉ hay hoa văn, mà là cả lối sống được chắt lọc của một cộng đồng.",
+        { h2: "Văn hóa ẩn trong nếp sống giản dị" },
+        "Trên những khoảng sân rộng giữa làng, thóc vàng được rải thành lớp dày trên những tấm bạt sặc sỡ. Dưới nắng sớm, người phụ nữ đội nón lá cúi mình, dùng chiếc cào gỗ chậm rãi san đều từng lượt thóc. Vài bao nông sản tựa bên bậc thềm, những cọng rơm vương vãi khắp sân cùng ruộng lúa xanh mướt phía xa, tạo nên một lát cắt bình yên của lao động vùng cao. Ở đây, nhịp sống không vội vã; nó xoay vần theo mùa vụ, theo nắng mưa của đất trời.",
+        { image: "luong-noi-drying-paddy" },
+        "Ở một góc hiên khác, cụ bà ngồi lặng lẽ bên chiếc nón lá và những vật dụng thường ngày đã nhuốm màu thời gian. Không cần bày biện cầu kỳ, chính sự tĩnh lặng ấy hé lộ một chiều sâu khác của nếp nhà Tày: sự trân trọng những giá trị bền lâu, nơi mỗi món đồ cũ đều mang hơi ấm của bàn tay đã dùng nó qua năm tháng.",
+        { image: "luong-noi-porch" },
+        "Bởi văn hóa của một cộng đồng không chỉ nằm trong những lễ hội rực rỡ hay nghi lễ trang nghiêm; nó lắng sâu vào chính cách con người tổ chức đời sống hằng ngày. Đó là sự nương tựa nhau trên những khoảng sân chung, nơi sân nhà văn hóa xóm mỗi mùa gặt lại thành sân phơi của cả cộng đồng; là sợi dây lặng lẽ gắn con người với đất đai, cây cỏ. Từ những điều tưởng nhỏ bé, mộc mạc ấy, bản sắc văn hóa Luống Nọi được bồi đắp, làm giàu và gìn giữ qua nhiều thế hệ.",
+        { image: "luong-noi-cultural-house" },
+        "Đặt trong dòng chảy của nghề dệt, những sinh hoạt thường ngày ấy chính là “mạch ngầm lặng lẽ” nuôi dưỡng mỗi tấm thổ cẩm. Nghề dệt chưa bao giờ đứng tách khỏi đời sống; nó ra đời từ nhu cầu thiết thực về áo mặc ấm và đồ dùng trong nhà, và hơn thế, từ cách người phụ nữ Tày chắt lọc vẻ đẹp của ruộng đồng, nắng gió vào từng đường kim mũi chỉ để gửi gắm tâm tình trong những dịp hệ trọng của gia đình.",
+        { h2: "Dệt ký ức bằng sự kiên nhẫn của thời gian" },
+        "Giữa những nếp nhà yên ả của Luống Nọi, những khung cửi gỗ vẫn đứng đó như neo giữ ký ức về một nghề thủ công đã tồn tại hơn 500 năm. Qua hơn nửa thiên niên kỷ thăng trầm cùng làng, tiếng thoi đưa nơi đây chưa bao giờ chỉ là âm thanh của lao động, mà là nhịp đập bền bỉ của văn hóa Tày truyền qua bao thế hệ. Trong một căn phòng nhỏ, trên nền nâu trầm đã sờn màu thời gian của khung cửi, những sợi hồng, xanh, vàng đan xen, ánh lên sắc ấm. Không gian làm việc tuy giản dị nhưng đòi hỏi sự tỉ mỉ, kiên nhẫn và bền bỉ không ngơi.",
+        { image: "luong-noi-loom" },
+        "Ngồi bên khung cửi, người thợ dồn hết tâm trí vào từng động tác. Ngón tay khéo léo luồn thoi, đôi chân giữ nhịp trên bàn đạp, đôi mắt dõi theo từng sợi chỉ để những hoa văn cổ dần hiện lên sắc nét trên mặt vải. Hoàn thành một tấm thổ cẩm không chỉ mất nhiều ngày công, mà còn là kết tinh của cả kho kỹ thuật và kinh nghiệm được đúc rút qua hơn năm thế kỷ. Bởi thế, giá trị của tấm vải không chỉ nằm ở sự tinh xảo của hoa văn, mà còn ở hơi ấm đôi tay người dệt và sự nhẫn nại của họ trước dòng thời gian.",
+        "Ngày nay, khung cửi gỗ vừa là công cụ sáng tạo, vừa là nhân chứng sống của một di sản hơn 500 tuổi từng dệt vào từng nếp nhà Tày. Thế nhưng, trước làn sóng vải công nghiệp tiện lợi và thị hiếu tiêu dùng đổi thay, hành trình giữ lửa nghề dệt truyền thống gặp không ít trở ngại. Những người phụ nữ cuối cùng còn ngồi bên khung cửi ở Luống Nọi đang giữ nghề bằng cách nào, và làm sao để dòng chảy năm thế kỷ ấy không đứt gãy trước ngưỡng cửa hiện đại? Đó không chỉ là nỗi trăn trở riêng của người nghệ nhân, mà là câu hỏi ngỏ cho cả cộng đồng.",
+        "Từ những lối mòn men sườn núi, những sân phơi đầy nắng đến căn phòng nhỏ vương bụi sợi bên khung cửi gỗ mang hơn 500 năm lịch sử, Luống Nọi hiện lên qua những lát cắt đời sống giản dị mà đầy chiều sâu lịch sử. Giữa vùng non nước ấy, thổ cẩm không chỉ sống trên những tấm vải rực rỡ sắc màu, mà còn tồn tại trong ký ức, kỹ năng và đôi tay tài hoa của những con người đã dành cả đời thương yêu cho khung cửi.",
+      ],
+    },
+    en: {
+      title: "Luống Nọi: Where Mist Lingers and the Shuttle Flies", slug: "luong-noi-where-mist-lingers-and-the-shuttle-flies",
+      excerpt: "In Luống Nọi, Tày brocade weaving once lived as naturally as breath in every household. To touch the soul of those fabrics, one must return to the village itself.",
+      body: [
+        "There are cultural stories that do not begin with artifacts resting quietly inside glass cases, but take root in the very space that has nurtured them across generations. In Luống Nọi (now Cốc Chủ hamlet, Hà Quảng commune, Cao Bằng province), the Tày people’s brocade weaving craft once existed as naturally as breath in every household, intertwined with the rhythm of family life and the tireless hands of women. To touch the soul of those fabrics, one must return to the village itself—where narrow lanes, sunlit drying yards, and an unhurried way of life quietly keep the flame of a traditional craft alive.",
+        { h2: "Heritage Coordinates Amid the Land of Mountains and Waters" },
+        "Under a small eave, a red sign reading “Luống Nọi Hamlet New Rural Residential Area” stands out against lush green foliage. Not far away, a yellow directional sign of the UNESCO Global Geopark marks Site No. 22: Luống Nọi Brocade Weaving. One sign names the place; the other opens the door into a story of heritage. The journey to trace the imprint of brocade therefore begins with the old name that has been bound to the looms here through countless ups and downs.",
+        { image: "luong-noi-sign" },
+        { image: "luong-noi-geopark-sign" },
+        "Stepping deeper into the village, the craft-village landscape unfolds with houses nestled along a narrow road, yin-yang tiled roofs interspersed with corrugated metal roofs, surrounded by verdant hillside gardens. Behind the village, towering limestone cliffs rise against the sky, sketching the signature majestic beauty of Cao Bằng’s land of mountains and waters. The harmony between rooftops, greenery, and mountain stone creates a portrait of settlement that is serene, rustic, yet enduring.",
+        { image: "luong-noi-village" },
+        "Winding concrete footpaths connect each home to the fields, gardens, and wide front yards. In Luống Nọi, the boundary between private space and community life seems to blur: a narrow lane leads past many rooftops, and a single courtyard serves both as a gathering place and a shared workspace for daily farm chores. It is within this close-knit atmosphere that brocade weaving was seeded and nurtured. Behind every thread of cloth lies not only yarn or pattern, but the distilled way of life of an entire community.",
+        { h2: "Culture Hidden in Everyday Simplicity" },
+        "Across the wide courtyards in the middle of the village, golden paddy is spread in thick layers over brightly colored tarps. Under the morning sun, a woman in a conical hat bends over, using a wooden rake to slowly level each sweep of grain. A few sacks of produce lean by the steps, stray wisps of straw scattered across the yard alongside the lush green fields in the distance, forming a peaceful slice of highland labor. Here, the pace of life does not rush; it cycles with the harvest seasons, with the sun and rain of earth and sky.",
+        { image: "luong-noi-drying-paddy" },
+        "On another corner of the porch, an elderly grandmother sits quietly beside her conical hat and everyday household items weathered by time. Without elaborate arrangement, that very stillness reveals another depth of the Tày household: a reverence for enduring values, where every worn object carries the warmth of the hands that have used it over the years.",
+        { image: "luong-noi-porch" },
+        "For a community’s culture does not reside solely in vibrant festivals or solemn rituals; it settles deeply into the very way people organize daily life. It is mutual reliance across shared courtyards—where the village cultural house yard also becomes a communal drying ground each harvest season; it is the quiet bond between people, the land, and the trees. From such seemingly small and unpretentious things, Luống Nọi’s cultural identity has been steadily layered, enriched, and sustained across generations.",
+        { image: "luong-noi-cultural-house" },
+        "Seen within the flow of the weaving craft, those everyday routines are the “quiet undercurrent” nourishing each piece of brocade. The craft has never stood apart from life; it arose from the practical need for warm clothing and home furnishings, and beyond that, from how Tày women distilled the beauty of fields, sun, and wind into every stitch and thread to entrust their sentiments on momentous family occasions.",
+        { h2: "Weaving Memory with the Patience of Time" },
+        "Among the tranquil houses of Luống Nọi, wooden looms still stand like anchors holding fast the memory of a handicraft that has existed for over 500 years. Through more than half a millennium of vicissitudes alongside the village, the clack of the shuttle here has never been merely the sound of labor, but the steady heartbeat of Tày culture passed down through countless generations. Inside a small room, against the deep, time-worn brown wood of the loom, strands of pink, green, and yellow interlace, glowing with warm hues. Though modest, the workspace demands meticulous care, patience, and unyielding perseverance.",
+        { image: "luong-noi-loom" },
+        "Seated at the loom, the weaver pours her full concentration into every movement of her hands. Fingers deftly pass the shuttle, feet keep rhythm on the treadles, and eyes follow each strand so that ancient patterns gradually emerge crisply across the fabric. Completing a single piece of brocade takes not only many days of labor, but also represents the crystallization of a treasury of techniques and experience refined over more than five centuries. Consequently, the cloth’s value lies not only in the intricacy of its motifs, but in the warmth of the weaver’s hands and her patience before the passage of time.",
+        "Today, the wooden loom is both a tool of creation and a living witness to a heritage more than 500 years old that was once woven into the very fabric of every Tày home. Yet, facing the wave of convenient industrial textiles and shifting consumer tastes, the journey to keep the traditional weaving flame alive encounters no small number of hurdles. How are the last women still sitting at the looms in Luống Nọi managing to sustain the craft, and how can that five-century stream avoid breaking at the threshold of modernity? That is not merely a private concern for the artisans, but an open question for the entire community.",
+        "From narrow paths skirting the mountainside and sunlit courtyards to the small room dusted with lint beside a wooden loom bearing over 500 years of history, Luống Nọi emerges through simple slices of life steeped in historical depth. In that land of mountains and waters, brocade lives not only on vividly colored textiles, but endures in the memories, skills, and gifted hands of those who have devoted a lifetime of affection to the loom.",
       ],
     },
   },
