@@ -6,44 +6,29 @@
 export type Block = string | { h2: string } | { quote: string } | { image: string } | { youtube: string; caption?: string };
 type Text = { title: string; slug: string; excerpt: string; body: Block[]; status?: "published" | "draft" };
 
-// The same sections as vietnamheritage.com.vn (reading-pages R1).
+// Khuổi Hoa's sections, from the team's Content Mapping (reading-pages K3).
 export type CategoryKey =
-  | "travel" | "north" | "central" | "south" | "beyond"
-  | "history"
-  | "food" | "vietnamese" | "japanese" | "korean" | "thai" | "chinese" | "streetFood" | "drinks"
+  | "sections" | "roots" | "threads" | "firekeeper" | "newCurrents" | "globalJourney"
   | "photography"
   | "videos"
-  | "arts" | "art" | "architecture" | "craft" | "culture" | "music" | "people" | "museums"
-  | "whatson";
+  | "special" | "beyondPages" | "creativeWorks" | "fieldNotes" | "making";
 export type AuthorKey = "an" | "bich" | "chau" | "dung" | "ha" | "khuoiHoa";
 export type TagKey = "heritage" | "nature" | "festivals" | "crafts" | "riverLife";
 
 export const categories: { key: CategoryKey; parent?: CategoryKey; position: number; vi: [string, string]; en: [string, string]; description?: [string, string] }[] = [
-  { key: "travel", position: 0, vi: ["Du lịch", "du-lich"], en: ["Travel", "travel"], description: ["Những vùng đất, con đường và con người dọc dải đất hình chữ S.", "Places, roads and people along Vietnam's S-shaped coast and mountains."] },
-  { key: "north", parent: "travel", position: 0, vi: ["Miền Bắc", "mien-bac"], en: ["North Vietnam", "north-vietnam"] },
-  { key: "central", parent: "travel", position: 1, vi: ["Miền Trung", "mien-trung"], en: ["Central Region", "central-region"] },
-  { key: "south", parent: "travel", position: 2, vi: ["Miền Nam", "mien-nam"], en: ["South Vietnam", "south-vietnam"] },
-  { key: "beyond", parent: "travel", position: 3, vi: ["Ngoài Việt Nam", "ngoai-viet-nam"], en: ["Beyond", "beyond"] },
-  { key: "history", position: 1, vi: ["Lịch sử & Sách", "lich-su-sach"], en: ["History & Books", "history-books"], description: ["Những trang sử, di tích và cuốn sách kể về Việt Nam.", "History, monuments and the books that tell Vietnam's story."] },
-  { key: "food", position: 2, vi: ["Ẩm thực", "am-thuc"], en: ["Food", "food"], description: ["Món ăn, quán xá và những người giữ lửa bếp.", "Dishes, eateries and the cooks who keep them alive."] },
-  { key: "vietnamese", parent: "food", position: 0, vi: ["Món Việt", "mon-viet"], en: ["Vietnamese Cuisine", "vietnamese-cuisine"] },
-  { key: "japanese", parent: "food", position: 1, vi: ["Món Nhật", "mon-nhat"], en: ["Japanese Cuisine", "japanese-cuisine"] },
-  { key: "korean", parent: "food", position: 2, vi: ["Món Hàn", "mon-han"], en: ["Korean", "korean"] },
-  { key: "thai", parent: "food", position: 3, vi: ["Món Thái", "mon-thai"], en: ["Thai", "thai"] },
-  { key: "chinese", parent: "food", position: 4, vi: ["Món Hoa", "mon-hoa"], en: ["Chinese", "chinese"] },
-  { key: "streetFood", parent: "food", position: 5, vi: ["Ẩm thực đường phố", "am-thuc-duong-pho"], en: ["Street Food", "street-food"] },
-  { key: "drinks", parent: "food", position: 6, vi: ["Đồ uống", "do-uong"], en: ["Drinks", "drinks"] },
-  { key: "photography", position: 3, vi: ["Nhiếp ảnh", "nhiep-anh"], en: ["Photography", "photography"], description: ["Việt Nam qua ống kính.", "Vietnam through the lens."] },
-  { key: "videos", position: 4, vi: ["Video", "video"], en: ["Videos", "videos"], description: ["Phim ngắn về di sản, con người và vùng đất.", "Short films about heritage, people and places."] },
-  { key: "arts", position: 5, vi: ["Văn hóa & Nghệ thuật", "van-hoa-nghe-thuat"], en: ["Arts & Culture", "arts-and-culture"], description: ["Mỹ thuật, kiến trúc, thủ công, âm nhạc và những người làm nên chúng.", "Art, architecture, crafts, music and the people behind them."] },
-  { key: "art", parent: "arts", position: 0, vi: ["Mỹ thuật", "my-thuat"], en: ["Art", "art"] },
-  { key: "architecture", parent: "arts", position: 1, vi: ["Kiến trúc", "kien-truc"], en: ["Architecture", "architecture"] },
-  { key: "craft", parent: "arts", position: 2, vi: ["Thủ công", "thu-cong"], en: ["Craft", "craft"] },
-  { key: "culture", parent: "arts", position: 3, vi: ["Văn hóa", "van-hoa"], en: ["Culture", "culture"] },
-  { key: "music", parent: "arts", position: 4, vi: ["Âm nhạc", "am-nhac"], en: ["Music", "music"] },
-  { key: "people", parent: "arts", position: 5, vi: ["Con người", "con-nguoi"], en: ["People", "people"] },
-  { key: "museums", parent: "arts", position: 6, vi: ["Bảo tàng", "bao-tang"], en: ["Museums", "museums"] },
-  { key: "whatson", position: 6, vi: ["Sự kiện", "su-kien"], en: ["What's on", "whats-on"], description: ["Lễ hội, triển lãm và những điều đang diễn ra.", "Festivals, exhibitions and what's happening."] },
+  { key: "sections", position: 0, vi: ["Chuyên mục", "chuyen-muc"], en: ["Sections", "sections"], description: ["Năm chuyên mục của Khuổi Hoa, từ mạch nguồn của nghề dệt đến hành trình của di sản.", "Khuổi Hoa's five sections, from the roots of the weaving craft to heritage's journey."] },
+  { key: "roots", parent: "sections", position: 0, vi: ["Mạch nguồn", "mach-nguon"], en: ["The Roots", "the-roots"] },
+  { key: "threads", parent: "sections", position: 1, vi: ["Kể chuyện bằng sợi và màu", "ke-chuyen-bang-soi-va-mau"], en: ["The Cipher of Threads", "the-cipher-of-threads"] },
+  { key: "firekeeper", parent: "sections", position: 2, vi: ["Những người thức cùng khung cửi", "nhung-nguoi-thuc-cung-khung-cui"], en: ["The Firekeeper", "the-firekeeper"] },
+  { key: "newCurrents", parent: "sections", position: 3, vi: ["Gieo hoa văn vào dòng chảy mới", "gieo-hoa-van-vao-dong-chay-moi"], en: ["Heritage in New Currents", "heritage-in-new-currents"] },
+  { key: "globalJourney", parent: "sections", position: 4, vi: ["Chuyến đi của di sản", "chuyen-di-cua-di-san"], en: ["The Global Journey", "the-global-journey"] },
+  { key: "photography", position: 1, vi: ["Chùm ảnh", "chum-anh"], en: ["Photography", "photography"], description: ["Di sản qua ống kính.", "Heritage through the lens."] },
+  { key: "videos", position: 2, vi: ["Video", "video"], en: ["Video", "video"], description: ["Khám phá qua thước phim.", "Watch and discover."] },
+  { key: "special", position: 3, vi: ["Mở rộng", "mo-rong"], en: ["Special+", "special"], description: ["Những góc nhìn mở rộng quanh tạp chí.", "More around the magazine."] },
+  { key: "beyondPages", parent: "special", position: 0, vi: ["Ngoài trang báo", "ngoai-trang-bao"], en: ["Beyond the Pages", "beyond-the-pages"] },
+  { key: "creativeWorks", parent: "special", position: 1, vi: ["Tác phẩm sáng tạo", "tac-pham-sang-tao"], en: ["Creative Works", "creative-works"] },
+  { key: "fieldNotes", parent: "special", position: 2, vi: ["Ghi chép hành trình", "ghi-chep-hanh-trinh"], en: ["Field Notes & Journey", "field-notes-journey"] },
+  { key: "making", parent: "special", position: 3, vi: ["Hậu trường Khuổi Hoa", "hau-truong-khuoi-hoa"], en: ["The Making of Khuổi Hoa", "the-making-of-khuoi-hoa"] },
 ];
 
 export const authors: { key: AuthorKey; name: string; slug: string; bio: [string, string] }[] = [
@@ -118,7 +103,7 @@ export type SeedArticle = {
 export const articles: SeedArticle[] = [
   // ---------------------------------------------------------------- Travel: North
   {
-    category: "north", hero: "ha-long", authors: ["dung"], tags: ["heritage", "nature"], publishedAt: "2026-11-26T07:00:00Z", featured: true,
+    category: "globalJourney", hero: "ha-long", authors: ["dung"], tags: ["heritage", "nature"], publishedAt: "2026-11-26T07:00:00Z", featured: true,
     vi: {
       title: "Hạ Long: chèo thuyền giữa rừng đá", slug: "ha-long-cheo-thuyen-giua-rung-da",
       excerpt: "Rời tàu lớn, xuống một chiếc kayak, và vịnh Hạ Long bỗng hiện ra theo cách hoàn toàn khác.",
@@ -145,7 +130,7 @@ export const articles: SeedArticle[] = [
     },
   },
   {
-    category: "north", hero: "mu-cang-chai", authors: ["dung"], tags: ["nature"], publishedAt: "2026-11-12T07:00:00Z", featured: true,
+    category: "globalJourney", hero: "mu-cang-chai", authors: ["dung"], tags: ["nature"], publishedAt: "2026-11-12T07:00:00Z", featured: true,
     vi: {
       title: "Mù Cang Chải, mùa vàng trên sườn núi", slug: "mu-cang-chai-mua-vang-tren-suon-nui",
       excerpt: "Những thửa ruộng bậc thang do người Hmông tạc vào núi qua nhiều thế hệ.",
@@ -172,7 +157,7 @@ export const articles: SeedArticle[] = [
     },
   },
   {
-    category: "north", hero: "trang-an", authors: ["an"], tags: ["heritage", "nature"], publishedAt: "2026-10-30T07:00:00Z",
+    category: "globalJourney", hero: "trang-an", authors: ["an"], tags: ["heritage", "nature"], publishedAt: "2026-10-30T07:00:00Z",
     vi: {
       title: "Tràng An, nơi con đò đi xuyên lòng núi", slug: "trang-an-noi-con-do-di-xuyen-long-nui",
       excerpt: "Ba tiếng ngồi đò qua những hang nước, đền cổ và thung lũng lúa.",
@@ -195,7 +180,7 @@ export const articles: SeedArticle[] = [
     },
   },
   {
-    category: "north", hero: "hanoi-old-quarter", authors: ["bich"], tags: ["heritage"], publishedAt: "2026-10-18T07:00:00Z",
+    category: "globalJourney", hero: "hanoi-old-quarter", authors: ["bich"], tags: ["heritage"], publishedAt: "2026-10-18T07:00:00Z",
     vi: {
       title: "Phố cổ Hà Nội, mỗi con phố một nghề", slug: "pho-co-ha-noi-moi-con-pho-mot-nghe",
       excerpt: "Hàng Bạc, Hàng Mã, Hàng Đường: tên phố vẫn kể lại những nghề từng làm nên Hà Nội.",
@@ -220,7 +205,7 @@ export const articles: SeedArticle[] = [
     },
   },
   {
-    category: "north", hero: "ma-pi-leng", authors: ["dung"], tags: ["nature"], publishedAt: "2026-10-06T07:00:00Z",
+    category: "globalJourney", hero: "ma-pi-leng", authors: ["dung"], tags: ["nature"], publishedAt: "2026-10-06T07:00:00Z",
     vi: {
       title: "Mã Pí Lèng, con đèo trên cao nguyên đá", slug: "ma-pi-leng-con-deo-tren-cao-nguyen-da",
       excerpt: "Giữa Đồng Văn và Mèo Vạc, con đường vắt ngang vách núi, dưới chân là sông Nho Quế.",
@@ -246,7 +231,7 @@ export const articles: SeedArticle[] = [
   // ---------------------------------------------------------------- Travel: Central
   {
     // TEST FIXTURE: published in both languages; English slug changed from hoi-an-at-night.
-    category: "central", hero: "hoi-an-lanterns", authors: ["an"], tags: ["heritage"], publishedAt: "2026-11-28T07:00:00Z", featured: true, oldEnSlug: "hoi-an-at-night",
+    category: "globalJourney", hero: "hoi-an-lanterns", authors: ["an"], tags: ["heritage"], publishedAt: "2026-11-28T07:00:00Z", featured: true, oldEnSlug: "hoi-an-at-night",
     vi: {
       title: "Hội An về đêm", slug: "hoi-an-ve-dem",
       excerpt: "Khi hoàng hôn buông, phố cổ lung linh ánh đèn lồng và con sông Hoài sáng lên những ngọn đèn hoa đăng.",
@@ -273,7 +258,7 @@ export const articles: SeedArticle[] = [
     },
   },
   {
-    category: "central", hero: "hue-meridian-gate", authors: ["chau"], tags: ["heritage"], publishedAt: "2026-11-20T07:00:00Z", featured: true,
+    category: "globalJourney", hero: "hue-meridian-gate", authors: ["chau"], tags: ["heritage"], publishedAt: "2026-11-20T07:00:00Z", featured: true,
     vi: {
       title: "Huế, một buổi sáng trong Hoàng thành", slug: "hue-mot-buoi-sang-trong-hoang-thanh",
       excerpt: "Đi qua Ngọ Môn khi sương còn trên mặt hồ, rồi theo sông Hương lên chùa Thiên Mụ.",
@@ -300,7 +285,7 @@ export const articles: SeedArticle[] = [
     },
   },
   {
-    category: "central", hero: "phong-nha", authors: ["an"], tags: ["heritage", "nature"], publishedAt: "2026-11-08T07:00:00Z",
+    category: "globalJourney", hero: "phong-nha", authors: ["an"], tags: ["heritage", "nature"], publishedAt: "2026-11-08T07:00:00Z",
     vi: {
       title: "Phong Nha – Kẻ Bàng, vương quốc hang động", slug: "phong-nha-ke-bang-vuong-quoc-hang-dong",
       excerpt: "Từ hang Phong Nha đi thuyền đến Sơn Đoòng chỉ dành cho số ít, núi đá vôi này còn nhiều điều chưa kể hết.",
@@ -325,7 +310,7 @@ export const articles: SeedArticle[] = [
     },
   },
   {
-    category: "central", hero: "my-son", authors: ["chau"], tags: ["heritage"], publishedAt: "2026-10-24T07:00:00Z",
+    category: "globalJourney", hero: "my-son", authors: ["chau"], tags: ["heritage"], publishedAt: "2026-10-24T07:00:00Z",
     vi: {
       title: "Mỹ Sơn, thánh địa của vương quốc Chăm Pa", slug: "my-son-thanh-dia-cua-vuong-quoc-cham-pa",
       excerpt: "Những ngôi tháp gạch đỏ trong thung lũng, nơi người Chăm thờ thần Shiva suốt gần mười thế kỷ.",
@@ -350,7 +335,7 @@ export const articles: SeedArticle[] = [
     },
   },
   {
-    category: "central", hero: "hai-van", authors: ["an"], tags: ["nature"], publishedAt: "2026-10-12T07:00:00Z",
+    category: "globalJourney", hero: "hai-van", authors: ["an"], tags: ["nature"], publishedAt: "2026-10-12T07:00:00Z",
     vi: {
       title: "Đèo Hải Vân, nơi mây chạm biển", slug: "deo-hai-van-noi-may-cham-bien",
       excerpt: "Con đèo nối Lăng Cô với Đà Nẵng, xưa là ranh giới, nay là cung đường đẹp nhất miền Trung.",
@@ -375,7 +360,7 @@ export const articles: SeedArticle[] = [
 
   // ---------------------------------------------------------------- Travel: South
   {
-    category: "south", hero: "cai-rang", authors: ["ha"], tags: ["riverLife"], publishedAt: "2026-11-22T07:00:00Z", featured: true,
+    category: "globalJourney", hero: "cai-rang", authors: ["ha"], tags: ["riverLife"], publishedAt: "2026-11-22T07:00:00Z", featured: true,
     vi: {
       title: "Chợ nổi Cái Răng lúc trời chưa sáng", slug: "cho-noi-cai-rang-luc-troi-chua-sang",
       excerpt: "Trên sông Cần Thơ, ghe hàng treo trái cây lên cây bẹo để rao bán, và bữa sáng được chèo tới tận nơi.",
@@ -400,7 +385,7 @@ export const articles: SeedArticle[] = [
     },
   },
   {
-    category: "south", hero: "saigon-post-office", authors: ["ha"], tags: ["heritage"], publishedAt: "2026-10-28T07:00:00Z",
+    category: "globalJourney", hero: "saigon-post-office", authors: ["ha"], tags: ["heritage"], publishedAt: "2026-10-28T07:00:00Z",
     vi: {
       title: "Bưu điện Sài Gòn, nơi người ta vẫn gửi thư tay", slug: "buu-dien-sai-gon-noi-nguoi-ta-van-gui-thu-tay",
       excerpt: "Hơn một thế kỷ sau ngày khánh thành, tòa nhà vẫn làm đúng việc nó được xây để làm.",
@@ -423,7 +408,7 @@ export const articles: SeedArticle[] = [
     },
   },
   {
-    category: "south", hero: "tra-su", authors: ["ha"], tags: ["nature", "riverLife"], publishedAt: "2026-09-30T07:00:00Z",
+    category: "globalJourney", hero: "tra-su", authors: ["ha"], tags: ["nature", "riverLife"], publishedAt: "2026-09-30T07:00:00Z",
     vi: {
       title: "Rừng tràm Trà Sư mùa nước nổi", slug: "rung-tram-tra-su-mua-nuoc-noi",
       excerpt: "Khi lũ về, rừng tràm ngập nước và mặt kênh phủ kín một lớp bèo xanh.",
@@ -449,7 +434,7 @@ export const articles: SeedArticle[] = [
   // ---------------------------------------------------------------- Food
   {
     // TEST FIXTURE: published in Vietnamese; the English translation is still a draft.
-    category: "vietnamese", hero: "pho-bo", authors: ["bich", "an"], tags: [], publishedAt: "2026-11-24T07:00:00Z",
+    category: "newCurrents", hero: "pho-bo", authors: ["bich", "an"], tags: [], publishedAt: "2026-11-24T07:00:00Z",
     vi: {
       title: "Phở bò Nam Định", slug: "pho-bo-nam-dinh",
       excerpt: "Nhiều nhà nghiên cứu cho rằng phở bắt đầu từ vùng quê Nam Định, trước khi theo người làng lên Hà Nội.",
@@ -467,7 +452,7 @@ export const articles: SeedArticle[] = [
     },
   },
   {
-    category: "streetFood", hero: "banh-mi", authors: ["ha"], tags: [], publishedAt: "2026-11-16T07:00:00Z",
+    category: "newCurrents", hero: "banh-mi", authors: ["ha"], tags: [], publishedAt: "2026-11-16T07:00:00Z",
     vi: {
       title: "Bánh mì Sài Gòn, ổ bánh của mọi nhà", slug: "banh-mi-sai-gon-o-banh-cua-moi-nha",
       excerpt: "Từ ổ bánh mì Pháp, người Sài Gòn làm ra một món của riêng mình.",
@@ -490,7 +475,7 @@ export const articles: SeedArticle[] = [
     },
   },
   {
-    category: "drinks", hero: "giang-cafe", authors: ["bich"], tags: [], publishedAt: "2026-11-02T07:00:00Z",
+    category: "newCurrents", hero: "giang-cafe", authors: ["bich"], tags: [], publishedAt: "2026-11-02T07:00:00Z",
     vi: {
       title: "Cà phê trứng, sáng tạo của những ngày thiếu sữa", slug: "ca-phe-trung-sang-tao-cua-nhung-ngay-thieu-sua",
       excerpt: "Một người pha chế ở Hà Nội đã thay sữa bằng lòng đỏ trứng đánh bông, và tạo ra một món uống mới.",
@@ -513,7 +498,7 @@ export const articles: SeedArticle[] = [
     },
   },
   {
-    category: "vietnamese", hero: "bun-bo-hue", authors: ["chau"], tags: [], publishedAt: "2026-10-20T07:00:00Z",
+    category: "newCurrents", hero: "bun-bo-hue", authors: ["chau"], tags: [], publishedAt: "2026-10-20T07:00:00Z",
     vi: {
       title: "Bún bò Huế, cay nồng như tính người xứ Huế", slug: "bun-bo-hue-cay-nong-nhu-tinh-nguoi-xu-hue",
       excerpt: "Sả, mắm ruốc và dầu điều làm nên một tô bún đỏ au, thơm lừng từ đầu ngõ.",
@@ -538,7 +523,7 @@ export const articles: SeedArticle[] = [
 
   // ---------------------------------------------------------------- Culture
   {
-    category: "culture", hero: "banh-chung", authors: ["chau"], tags: ["festivals"], publishedAt: "2026-11-18T07:00:00Z", featured: true,
+    category: "threads", hero: "banh-chung", authors: ["chau"], tags: ["festivals"], publishedAt: "2026-11-18T07:00:00Z", featured: true,
     vi: {
       title: "Đêm canh nồi bánh chưng", slug: "dem-canh-noi-banh-chung",
       excerpt: "Chiếc bánh vuông gói lá dong và câu chuyện về Lang Liêu, người con thứ mười tám của vua Hùng.",
@@ -563,7 +548,7 @@ export const articles: SeedArticle[] = [
     },
   },
   {
-    category: "culture", hero: "ao-dai", authors: ["bich"], tags: [], publishedAt: "2026-10-10T07:00:00Z",
+    category: "threads", hero: "ao-dai", authors: ["bich"], tags: [], publishedAt: "2026-10-10T07:00:00Z",
     vi: {
       title: "Áo dài, một thế kỷ thay đổi", slug: "ao-dai-mot-the-ky-thay-doi",
       excerpt: "Từ áo ngũ thân đến chiếc áo ôm dáng hôm nay, áo dài luôn đổi mới mà không mất mình.",
@@ -588,7 +573,7 @@ export const articles: SeedArticle[] = [
 
   // ---------------------------------------------------------------- Arts
   {
-    category: "art", hero: "water-puppets", authors: ["chau"], tags: ["crafts"], publishedAt: "2026-11-04T07:00:00Z",
+    category: "firekeeper", hero: "water-puppets", authors: ["chau"], tags: ["crafts"], publishedAt: "2026-11-04T07:00:00Z",
     vi: {
       title: "Múa rối nước, sân khấu trên mặt ao làng", slug: "mua-roi-nuoc-san-khau-tren-mat-ao-lang",
       excerpt: "Những con rối gỗ sung lướt trên mặt nước, còn người điều khiển đứng ngập nửa người sau tấm mành tre.",
@@ -611,7 +596,7 @@ export const articles: SeedArticle[] = [
     },
   },
   {
-    category: "craft", hero: "dong-ho", authors: ["chau"], tags: ["crafts", "festivals"], publishedAt: "2026-10-14T07:00:00Z", featured: true,
+    category: "firekeeper", hero: "dong-ho", authors: ["chau"], tags: ["crafts", "festivals"], publishedAt: "2026-10-14T07:00:00Z", featured: true,
     vi: {
       title: "Tranh Đông Hồ, sắc màu của đất và lá", slug: "tranh-dong-ho-sac-mau-cua-dat-va-la",
       excerpt: "Giấy điệp, màu từ lá tre đốt và hoa hòe, mỗi màu in bằng một bản khắc gỗ riêng.",
@@ -635,7 +620,7 @@ export const articles: SeedArticle[] = [
   },
   {
     // From the Khuổi Hoa team's draft (English original; the Vietnamese is a translation to review).
-    category: "craft", hero: "luong-noi-loom", authors: ["khuoiHoa"], tags: ["heritage", "crafts"], publishedAt: "2026-12-06T07:00:00Z", featured: true,
+    category: "roots", hero: "luong-noi-loom", authors: ["khuoiHoa"], tags: ["heritage", "crafts"], publishedAt: "2026-12-06T07:00:00Z", featured: true,
     vi: {
       title: "Luống Nọi: nơi sương vương và thoi đưa", slug: "luong-noi-noi-suong-vuong-va-thoi-dua",
       excerpt: "Ở Luống Nọi, nghề dệt thổ cẩm của người Tày từng tự nhiên như hơi thở trong mỗi nếp nhà. Muốn chạm vào hồn những tấm vải ấy, phải trở về chính ngôi làng.",
@@ -696,7 +681,7 @@ export const articles: SeedArticle[] = [
 
   // ---------------------------------------------------------------- History & Books
   {
-    category: "history", hero: "van-mieu-stelae", authors: ["chau"], tags: ["heritage"], publishedAt: "2026-11-27T07:00:00Z", featured: true,
+    category: "roots", hero: "van-mieu-stelae", authors: ["chau"], tags: ["heritage"], publishedAt: "2026-11-27T07:00:00Z", featured: true,
     vi: {
       title: "Văn Miếu – Quốc Tử Giám và 82 tấm bia tiến sĩ", slug: "van-mieu-quoc-tu-giam-va-82-tam-bia-tien-si",
       excerpt: "Gần một nghìn năm tuổi, trường đại học đầu tiên của Việt Nam vẫn lưu tên những người đỗ đạt trên đá.",
@@ -723,7 +708,7 @@ export const articles: SeedArticle[] = [
 
   // ---------------------------------------------------------------- What's on
   {
-    category: "whatson", hero: "den-ong-sao", authors: ["bich"], tags: ["festivals"], publishedAt: "2026-11-25T07:00:00Z", featured: true,
+    category: "newCurrents", hero: "den-ong-sao", authors: ["bich"], tags: ["festivals"], publishedAt: "2026-11-25T07:00:00Z", featured: true,
     vi: {
       title: "Trung thu trên phố Hàng Mã", slug: "trung-thu-tren-pho-hang-ma",
       excerpt: "Mỗi năm, trước rằm tháng Tám, con phố nhỏ ở Hà Nội đỏ rực đèn lồng, đèn ông sao và mặt nạ giấy.",
@@ -830,7 +815,7 @@ export const articles: SeedArticle[] = [
 
 /** TEST FIXTURE: a Vietnamese-only draft (no English row), never public. */
 export const draft: SeedArticle = {
-  category: "travel", hero: null, authors: ["an"], tags: ["nature"], publishedAt: "2026-11-30T07:00:00Z",
+  category: "globalJourney", hero: null, authors: ["an"], tags: ["nature"], publishedAt: "2026-11-30T07:00:00Z",
   vi: {
     title: "Đà Lạt mùa hoa dã quỳ", slug: "da-lat-mua-hoa-da-quy", status: "draft",
     excerpt: "Bản nháp.",

@@ -5,7 +5,8 @@ import { MenuCard } from "./ArticleCard";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 
 /**
- * Masthead and the ochre menu bar (reading-pages R2, R5). Hovering or tabbing into a
+ * Masthead and the ochre menu bar (reading-pages K1, K2, R5). Home and About are fixed
+ * links; the sections after them are the top-level categories. Hovering or tabbing into a
  * section opens its panel (subcategories + 3 newest articles) with CSS only.
  * Rendered by each page (not the layout): the language switcher needs the page's URLs.
  */
@@ -28,11 +29,11 @@ export async function SiteHeader({ locale, alternates }: { locale: Locale; alter
         />
       </div>
 
-      {/* Masthead: our own wordmark, in the reference's spirit (R2) */}
+      {/* Masthead: the Khuổi Hoa wordmark and tagline (K1) */}
       <div className="mx-auto max-w-[1140px] px-5 pb-7 pt-5 sm:pt-8 xl:px-0">
         <Link href={`/${locale}`} className="inline-block text-accent">
           <span className="block text-[52px] font-bold leading-[0.9] tracking-[-0.02em] sm:text-[96px] lg:text-[128px]">{m.site.name}</span>
-          <span className="mt-3 block pl-1 text-[13px] font-semibold uppercase tracking-[0.22em] text-accent-dark sm:text-base">{m.site.description}</span>
+          <span className="mt-3 block pl-1 text-[13px] font-semibold uppercase tracking-[0.22em] text-accent-dark sm:text-base">{m.site.tagline}</span>
         </Link>
       </div>
 
@@ -47,6 +48,11 @@ export async function SiteHeader({ locale, alternates }: { locale: Locale; alter
               <li>
                 <Link href={`/${locale}`} className="block py-2 font-bold uppercase tracking-[0.08em]">
                   {m.nav.home}
+                </Link>
+              </li>
+              <li>
+                <Link href={`/${locale}/about`} className="block py-2 font-bold uppercase tracking-[0.08em]">
+                  {m.nav.about}
                 </Link>
               </li>
               {menu.map((c) => (
@@ -75,6 +81,11 @@ export async function SiteHeader({ locale, alternates }: { locale: Locale; alter
             <li>
               <Link href={`/${locale}`} className={link}>
                 {m.nav.home}
+              </Link>
+            </li>
+            <li>
+              <Link href={`/${locale}/about`} className={link}>
+                {m.nav.about}
               </Link>
             </li>
             {menu.map((c) => (

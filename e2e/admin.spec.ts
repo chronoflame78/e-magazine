@@ -57,7 +57,7 @@ test("a wrong password is refused", async ({ page }) => {
 test("write a draft, preview it, publish it, and see it on the site immediately", async ({ page, request }) => {
   await signIn(page);
   await page.getByRole("link", { name: "New article" }).click();
-  await page.getByLabel("Category").selectOption({ label: "Văn hóa & Nghệ thuật › Văn hóa" });
+  await page.getByLabel("Category").selectOption({ label: "Chuyên mục › Mạch nguồn" });
   await page.getByRole("button", { name: "Choose…" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Đèn lồng phố cổ Hội An về đêm" }).click();
   await page.getByLabel("Title", { exact: true }).fill(TITLE);
@@ -91,7 +91,7 @@ test("write a draft, preview it, publish it, and see it on the site immediately"
   expect(await live.text()).toContain(TITLE);
 
   // And the category page lists it right away.
-  await expect.poll(async () => (await request.get("/vi/category/van-hoa")).text(), { timeout: 5_000, intervals: [100] }).toContain(TITLE);
+  await expect.poll(async () => (await request.get("/vi/category/mach-nguon")).text(), { timeout: 5_000, intervals: [100] }).toContain(TITLE);
 });
 
 test("an edit shows up at once, and a new slug keeps the old URL working", async ({ page, request }) => {

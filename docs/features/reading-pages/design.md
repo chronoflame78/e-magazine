@@ -27,6 +27,127 @@ curation (featured stories), RSS, the writable page cache and deployment.
 
 ---
 
+## Revision 2026-12-06: Khuổi Hoa name, menu and footer
+
+Status: **approved** 2026-12-06 (Q1: b, Q2: a, Q3: all four, Vietnamese names translated by us, Q4: phone and email). Replaces R1 (category tree) and R2 (name) of the
+2026-12-02 revision below; the layout, palette, mega menu and everything else stay.
+
+Source: the "Content Mapping" tab of the team's Google Doc (read 2026-12-06). The
+magazine is **Khuổi Hoa**, a bilingual cultural magazine made by International
+Communication students (Cohort 43) at the Academy of Journalism and Communication.
+
+### Decisions & open questions
+
+| # | Decision | Reason |
+|---|---|---|
+| K1 | **Name and tagline**: wordmark "Khuổi Hoa" (both languages); under it the tagline "Dòng chảy của di sản" / "A Living Flow of Heritage". `site.description` (meta description, home page) becomes "Tạp chí văn hóa song ngữ Khuổi Hoa: dòng chảy của di sản." / "Khuổi Hoa, a bilingual cultural magazine: a living flow of heritage." The admin title follows ("Khuổi Hoa admin"). | The doc's name and tagline. Strings stay in `src/messages/*.json`. |
+| K2 | **Menu order**: Trang chủ / Home · Giới thiệu / About · Chuyên mục / Sections · Chùm ảnh / Photography · Video / Video · Mở rộng / Special+. Home and About are fixed links in `SiteHeader`; the other four are top-level categories (data), so the mega menu (R5) and its cache (R6) work unchanged. | The doc's navigation. Categories stay editable in `/admin`. |
+| K3 | **New category tree** (table below) replaces the vietnamheritage tree. Slugs from `slugify()`. | The doc's sections, with its English names. |
+| K4 | **Chùm ảnh's five titles are articles** (photo essays) in the Chùm ảnh category, not subcategories. They are added when the team sends them. | They read as story titles ("Đi tìm người dệt bình minh"), not sections. |
+| K5 | **Luống Nọi moves to Mạch nguồn / The Roots** (doc: articles 1–2). | It is about the village where the craft lives; the Craft subcategory disappears. |
+| K6 | **Footer**: wordmark, tagline, the menu links, then the project line from the doc in the page's language, the contact line (phone, email) and ©. New keys `footer.about`, `footer.contact` in both message files. | The doc's "Thông tin" block. |
+| K7 | **The menu label** (mobile button, `nav` aria-label) changes from "Chuyên mục" / "Sections" to "Menu" in both languages, so it no longer clashes with the new "Chuyên mục" / "Sections" item. | Copy change. |
+| K8 | **Sample articles re-filed** (Q1 b): Travel (13) and the draft → Chuyến đi của di sản; History & Books → Mạch nguồn (with Luống Nọi); Culture (bánh chưng, áo dài) → Kể chuyện bằng sợi và màu; Art and Craft (water puppets, Đông Hồ) → Những người thức cùng khung cửi; Food (4) and What's on → Gieo hoa văn vào dòng chảy mới; Photography → Chùm ảnh; Videos → Video. Special+ starts empty. | Every section has content; the 13-article pagination fixture moves to Chuyến đi của di sản. |
+
+#### Categories (replaces the table under R1)
+
+| Top level (vi / en) | Slugs (vi / en) | Subcategories (vi / en, slugs) |
+|---|---|---|
+| Chuyên mục / Sections | `chuyen-muc` / `sections` | Mạch nguồn / The Roots (`mach-nguon` / `the-roots`), Kể chuyện bằng sợi và màu / The Cipher of Threads (`ke-chuyen-bang-soi-va-mau` / `the-cipher-of-threads`), Những người thức cùng khung cửi / The Firekeeper (`nhung-nguoi-thuc-cung-khung-cui` / `the-firekeeper`), Gieo hoa văn vào dòng chảy mới / Heritage in New Currents (`gieo-hoa-van-vao-dong-chay-moi` / `heritage-in-new-currents`), Chuyến đi của di sản / The Global Journey (`chuyen-di-cua-di-san` / `the-global-journey`) |
+| Chùm ảnh / Photography | `chum-anh` / `photography` | — |
+| Video / Video | `video` / `video` | — |
+| Mở rộng / Special+ | `mo-rong` / `special` | Ngoài trang báo / Beyond the Pages (`ngoai-trang-bao` / `beyond-the-pages`), Tác phẩm sáng tạo / Creative Works (`tac-pham-sang-tao` / `creative-works`), Ghi chép hành trình / Field Notes & Journey (`ghi-chep-hanh-trinh` / `field-notes-journey`), Hậu trường Khuổi Hoa / The Making of Khuổi Hoa (`hau-truong-khuoi-hoa` / `the-making-of-khuoi-hoa`) |
+
+#### Open questions
+
+**Q1. What happens to the 27 sample articles?** They sit in the old tree (Travel, Food…).
+- **(a, recommended) Remove them from the seed**; keep Luống Nọi only. The site shows
+  what the team has actually written; empty sections show the existing empty state;
+  home falls back gracefully (R15). Cost: e2e fixtures that rely on sample articles
+  (Hội An by night and its old slug, the Vietnamese-only article, the draft, the
+  13-article Travel pagination, video embeds) are rebuilt as small dedicated fixtures
+  in the seed, marked "TEST FIXTURE", or created by the tests themselves. More work
+  (~half the e2e file changes), but nothing misleading is published.
+- **(b) Re-file them into the new tree** as placeholders (e.g. Hạ Long under "Chuyến đi
+  của di sản"). Cheaper, the tests keep working, but readers see travel and food
+  pieces under brocade sections until the team replaces them.
+
+**Q2. "Giới thiệu / About" before the text exists** (the doc says it isn't written yet).
+- **(a, recommended)** A new route `/{locale}/about` (English path word in both
+  languages, like `category`), its text in the message files, with a short placeholder
+  for now (the project line from K6). `about` joins `isReservedSlug()`. Cached like
+  other pages; `generateMetadata`, `hreflang`, sitemap entry. Editing it later means a
+  code change, not `/admin`.
+- **(b)** Same route, but the link stays out of the menu until the text arrives.
+- (c) An editable "page" type in the admin: a schema change and new admin screens;
+  too much for one page.
+
+**Q3. Mở rộng / Special+**: the doc lists four directions in English only (Beyond the
+Pages, Creative Works, Field Notes & Journey, The Making of Khuổi Hoa) and says the
+content isn't built. Create them now as subcategories with the English names in both
+languages, or **(recommended) only the top-level "Mở rộng" for now** and add the four
+when the team names them in Vietnamese?
+
+**Q4. Public contact details.** The doc lists a personal phone number and email
+(Ms Kim Linh). Put both in the footer as written, or only the email? Once
+`SITE_INDEXING` is on, search engines and spam bots will pick them up.
+
+### Implementation notes (2026-12-06)
+
+Verified locally: 159 Vitest tests, 26 Playwright tests against `pnpm preview` (menu,
+panel and pagination tests updated; one new test for About and the footer). Desktop
+screenshots checked: wordmark diacritics, menu on one line, Chuyên mục panel, About, footer.
+Not yet checked: phone width.
+
+- **Masthead** shows the tagline; `site.label` ("Tạp chí văn hóa song ngữ") appears on
+  the About page above the text.
+- **About** is `src/app/[locale]/about/page.tsx`, in the sitemap next to home; `about`
+  is a reserved slug.
+- **Contact** values live in `footer.phoneNumber` / `footer.emailAddress` in both message
+  files, rendered as `tel:` and `mailto:` links.
+
+### Out of scope here (next steps from the same doc)
+
+- Home section names (Bài viết nổi bật / Editor's Picks, Điểm tin / Latest News, Khám
+  phá chuyên mục / Explore Our Sections, Qua ống kính / Through the Lens, Khám phá qua
+  thước phim / Watch & Discover): a separate change to the home layout.
+
+### What this breaks / changes
+
+- **Category URLs** all change. Only sample data uses them and the site is hidden from
+  search engines, so no redirects (as in the 2026-12-02 revision).
+- **Re-seed needed** locally and in production (wipes production content again), then
+  a deploy for cached pages (see deployment design).
+- **e2e**: `layout.spec.ts` (menu sections) is rewritten for the new menu; the rest
+  depends on Q1.
+- **Caching**: unchanged. The About page is a plain cached page with no queries
+  besides the layout's menu.
+- **Admin**: no code change apart from the title; editors pick the new categories.
+
+### Files
+
+| File | Change |
+|---|---|
+| `src/messages/vi.json`, `en.json` | name, tagline, description, menu label, `nav.about`, `footer.about`, `footer.contact`, About page text |
+| `src/components/SiteHeader.tsx` | "Giới thiệu / About" link after Home (desktop + mobile) |
+| `src/components/SiteFooter.tsx` | tagline, About link, project and contact lines |
+| `src/app/[locale]/about/page.tsx` | new (Q2 a/b) |
+| `src/lib/slug.ts` | `about` reserved |
+| `src/app/sitemap.ts` | About URLs |
+| `src/app/admin/(panel)/layout.tsx`, `admin/login/page.tsx` | admin title |
+| `scripts/seed-content.ts` | new category tree, Luống Nọi re-filed, sample articles per Q1 |
+| `e2e/*.spec.ts` | menu test; fixtures per Q1 |
+
+### Manual checks
+
+- The wordmark "Khuổi Hoa" at 128 px: the stacked diacritics on "Ổ" aren't clipped by the
+  tight line height, on desktop and phone.
+- The six menu items fit on one line at desktop width, with "Kể chuyện bằng sợi và màu"
+  and the other long names readable in the Chuyên mục panel and on mobile.
+- Footer reads well in both languages.
+
+---
+
 ## Revision 2026-12-02: magazine layout and categories modelled on vietnamheritage.com.vn
 
 Status: **approved** 2026-12-02 (Q1: option b, a Featured checkbox; Q2: YouTube embeds; Q3:

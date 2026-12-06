@@ -20,7 +20,7 @@ export default async function PanelLayout({ children }: { children: ReactNode })
       <header className="border-b border-rule bg-white/70">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-5 py-3">
           <Link href="/admin" className="font-serif text-lg font-bold">
-            E-Magazine admin
+            Khuổi Hoa admin
           </Link>
           <nav aria-label="Admin" className="flex gap-4 text-sm">
             {links.map(([href, label]) => (

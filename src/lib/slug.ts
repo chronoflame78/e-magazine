@@ -29,6 +29,7 @@ export function isValidSlug(slug: string): boolean {
  * Design: docs/features/reading-pages/design.md (D4)
  */
 export const RESERVED_SLUGS = [
+  "about",
   "category",
   "author",
   "tag",

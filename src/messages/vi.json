@@ -1,13 +1,19 @@
 {
   "site": {
-    "name": "E-Magazine",
-    "tagline": "Văn hoá, du lịch, ẩm thực và lịch sử Việt Nam",
-    "description": "Tạp chí trực tuyến về văn hoá, du lịch, ẩm thực, lịch sử và nghệ thuật Việt Nam."
+    "name": "Khuổi Hoa",
+    "tagline": "Dòng chảy của di sản",
+    "description": "Tạp chí văn hóa song ngữ Khuổi Hoa: dòng chảy của di sản.",
+    "label": "Tạp chí văn hóa song ngữ",
+    "about": "Một sản phẩm thuộc dự án tạp chí văn hóa song ngữ do nhóm sinh viên lớp Thông tin đối ngoại K43, Học viện Báo chí và Tuyên truyền, xây dựng và phát triển trong khuôn khổ học phần Tổ chức sản xuất sản phẩm truyền thông quốc tế."
   },
   "nav": {
-    "menu": "Chuyên mục",
+    "menu": "Menu",
     "home": "Trang chủ",
+    "about": "Giới thiệu",
     "skipToContent": "Bỏ qua đến nội dung"
+  },
+  "about": {
+    "heading": "Về Khuổi Hoa"
   },
   "switcher": {
     "label": "Ngôn ngữ",
@@ -46,6 +52,12 @@
     "backHome": "Về trang chủ"
   },
   "footer": {
-    "rights": "Bảo lưu mọi quyền."
+    "rights": "Bảo lưu mọi quyền.",
+    "contact": "Liên hệ",
+    "phone": "Điện thoại",
+    "email": "Email",
+    "contactName": "chị Kim Linh",
+    "phoneNumber": "0325758682",
+    "emailAddress": "kltm2475@gmail.com"
   }
 }

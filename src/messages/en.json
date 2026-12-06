@@ -1,13 +1,19 @@
 {
   "site": {
-    "name": "E-Magazine",
-    "tagline": "Vietnamese culture, travel, food and history",
-    "description": "An online magazine about Vietnamese culture, travel, food, history and the arts."
+    "name": "Khuổi Hoa",
+    "tagline": "A Living Flow of Heritage",
+    "description": "Khuổi Hoa, a bilingual cultural magazine: a living flow of heritage.",
+    "label": "Bilingual cultural e-magazine",
+    "about": "Part of a bilingual cultural magazine project developed by a team of International Communication students (Cohort 43) at the Academy of Journalism and Communication, as part of the International Media Production course."
   },
   "nav": {
-    "menu": "Sections",
+    "menu": "Menu",
     "home": "Home",
+    "about": "About",
     "skipToContent": "Skip to content"
+  },
+  "about": {
+    "heading": "About Khuổi Hoa"
   },
   "switcher": {
     "label": "Language",
@@ -46,6 +52,12 @@
     "backHome": "Back to the home page"
   },
   "footer": {
-    "rights": "All rights reserved."
+    "rights": "All rights reserved.",
+    "contact": "Contact",
+    "phone": "Tel",
+    "email": "Email",
+    "contactName": "Ms Kim Linh",
+    "phoneNumber": "0325758682",
+    "emailAddress": "kltm2475@gmail.com"
   }
 }

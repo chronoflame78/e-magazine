@@ -540,6 +540,7 @@ export async function listSitemapEntries(db: Queryable): Promise<SitemapEntry[]>
 
   return [
     ...LOCALES.map((l) => ({ path: `/${l}`, lastModified: null, alternates: Object.fromEntries(LOCALES.map((x) => [x, `/${x}`])) })),
+    ...LOCALES.map((l) => ({ path: `/${l}/about`, lastModified: null, alternates: Object.fromEntries(LOCALES.map((x) => [x, `/${x}/about`])) })),
     ...grouped(articleRows, (r) => r.id, (r) => `/${r.locale}/${r.slug}`, (r) => r.updatedAt),
     ...grouped(categoryRows, (r) => r.categoryId, (r) => `/${r.locale}/category/${r.slug}`, () => null),
     ...grouped(tagRows, (r) => r.tagId, (r) => `/${r.locale}/tag/${r.slug}`, () => null),

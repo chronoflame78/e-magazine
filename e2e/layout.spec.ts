@@ -1,16 +1,16 @@
-// Magazine layout from docs/features/reading-pages/design.md (Revision 2026-12-02):
-// sections, menu panels, sidebar, YouTube embeds. Needs `pnpm db:seed`.
+// Magazine layout from docs/features/reading-pages/design.md (Revisions 2026-12-02 and
+// 2026-12-06): Khuổi Hoa menu, menu panels, About, sidebar, YouTube embeds. Needs `pnpm db:seed`.
 import { expect, test } from "@playwright/test";
 
-const SECTIONS_EN = ["Travel", "History & Books", "Food", "Photography", "Videos", "Arts & Culture", "What's on"];
+const SECTIONS_EN = ["Sections", "Photography", "Video", "Special+"];
 
-test("the menu has the reference magazine's sections, each with a working page", async ({ page, request }) => {
+test("the menu has Khuổi Hoa's sections, each with a working page", async ({ page, request }) => {
   await page.goto("/en");
-  const bar = page.getByRole("navigation", { name: "Sections" });
-  for (const name of ["Home", ...SECTIONS_EN]) {
-    await expect(bar.locator("a:visible", { hasText: new RegExp(`^${name.replace(/[&']/g, ".")}$`) }).first()).toBeVisible();
+  const bar = page.getByRole("navigation", { name: "Menu" });
+  for (const name of ["Home", "About", ...SECTIONS_EN]) {
+    await expect(bar.locator("a:visible", { hasText: new RegExp(`^${name.replace(/[&'+]/g, ".")}$`) }).first()).toBeVisible();
   }
-  for (const slug of ["travel", "history-books", "food", "photography", "videos", "arts-and-culture", "whats-on"]) {
+  for (const slug of ["sections", "photography", "video", "special", "the-roots", "beyond-the-pages"]) {
     const res = await request.get(`/en/category/${slug}`);
     expect(res.status(), slug).toBe(200);
   }
@@ -18,11 +18,11 @@ test("the menu has the reference magazine's sections, each with a working page",
 
 test("hovering a section opens its panel with subcategories and newest stories", async ({ page }) => {
   await page.goto("/en");
-  const travel = page.locator("nav a:visible", { hasText: /^Travel$/ }).first();
-  await travel.hover();
-  const panel = travel.locator("xpath=following-sibling::div[1]");
+  const sections = page.locator("nav a:visible", { hasText: /^Sections$/ }).first();
+  await sections.hover();
+  const panel = sections.locator("xpath=following-sibling::div[1]");
   await expect(panel).toBeVisible();
-  for (const sub of ["North Vietnam", "Central Region", "South Vietnam", "Beyond"]) {
+  for (const sub of ["The Roots", "The Cipher of Threads", "The Firekeeper", "Heritage in New Currents", "The Global Journey"]) {
     await expect(panel.getByRole("link", { name: sub, exact: true })).toBeVisible();
   }
   await expect(panel.locator("article")).toHaveCount(3);
@@ -43,4 +43,17 @@ test("video articles embed the player from youtube-nocookie.com, lazily", async 
   await expect(player).toHaveAttribute("src", "https://www.youtube-nocookie.com/embed/B6ZkJ3MN6lg");
   await expect(player).toHaveAttribute("loading", "lazy");
   await expect(page.locator("figure.video figcaption")).toContainText("World Heritage Journey");
+});
+
+test("About exists in both languages, and the footer carries the project and contact lines", async ({ page }) => {
+  await page.goto("/vi");
+  await page.getByRole("navigation", { name: "Menu" }).locator("a:visible", { hasText: /^Giới thiệu$/ }).first().click();
+  await expect(page).toHaveURL(/\/vi\/about$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Về Khuổi Hoa" })).toBeVisible();
+  await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute("href", /\/en\/about$/);
+  const footer = page.locator("footer");
+  await expect(footer).toContainText("Học viện Báo chí và Tuyên truyền");
+  await expect(footer.locator('a[href^="mailto:"]')).toBeVisible();
+  await page.goto("/en/about");
+  await expect(page.getByRole("heading", { level: 1, name: "About Khuổi Hoa" })).toBeVisible();
 });

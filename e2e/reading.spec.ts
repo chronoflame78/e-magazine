@@ -60,17 +60,17 @@ test("drafts are not public", async ({ request }) => {
   expect((await request.get("/en/nam-dinh-beef-pho")).status()).toBe(404); // English draft of a published article
 });
 
-// Travel lists its subcategories' articles too (13 published in the seed data).
+// "Chuyến đi của di sản" holds the 13 published sample travel articles (reading-pages K8).
 test("category pages paginate; page 1 redirects to the plain URL", async ({ page, request }) => {
-  await page.goto("/vi/category/du-lich");
+  await page.goto("/vi/category/chuyen-di-cua-di-san");
   await expect(page.getByTestId("article-card")).toHaveCount(12);
   await page.getByTestId("next-page").click();
-  await expect(page).toHaveURL(/\/vi\/category\/du-lich\/page\/2$/);
+  await expect(page).toHaveURL(/\/vi\/category\/chuyen-di-cua-di-san\/page\/2$/);
   await expect(page.getByTestId("article-card")).toHaveCount(1);
 
-  const first = await request.get("/vi/category/du-lich/page/1", { maxRedirects: 0 });
+  const first = await request.get("/vi/category/chuyen-di-cua-di-san/page/1", { maxRedirects: 0 });
   expect(first.status()).toBe(308);
-  expect((await request.get("/vi/category/du-lich/page/3")).status()).toBe(404);
+  expect((await request.get("/vi/category/chuyen-di-cua-di-san/page/3")).status()).toBe(404);
 });
 
 test("article pages carry canonical, hreflang and Article JSON-LD", async ({ page }) => {

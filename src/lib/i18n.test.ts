@@ -58,7 +58,7 @@ describe("formatDate", () => {
 
 describe("reserved slugs", () => {
   it("covers every route word next to article slugs", () => {
-    for (const word of ["category", "author", "tag", "page", "api", "admin"]) expect(isReservedSlug(word)).toBe(true);
+    for (const word of ["about", "category", "author", "tag", "page", "api", "admin"]) expect(isReservedSlug(word)).toBe(true);
   });
   it("doesn't reject ordinary slugs", () => {
     expect(isReservedSlug(slugify("Hội An về đêm"))).toBe(false);
