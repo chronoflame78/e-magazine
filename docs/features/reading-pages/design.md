@@ -27,6 +27,20 @@ curation (featured stories), RSS, the writable page cache and deployment.
 
 ---
 
+## Revision 2026-12-15: brocade logo and valley background (R16)
+
+Styling only: no schema, URL, caching or data changes. Chosen by the team from three
+HTML mock-ups (version B: white sheets, brocade-red menu).
+
+| # | Decision |
+|---|---|
+| R16 | **Look**: the valley photo (`public/brand/background.webp`, 1080 px WebP) sits fixed behind every public page, as a `position: fixed` pseudo-element on `body.site-bg` (phones ignore `background-attachment: fixed`). The masthead is the team's brocade "Tạp chí Khuổi Hoa" logo (`public/brand/khuoi-hoa-logo-{860,1720}.webp`, plain `<img>` with `srcset`) on a white veil that fades into the photo; the logo has a white background, blended with `mix-blend-mode: multiply`. Menu bar brocade red `#8F2A24` with a woven strip (`.brocade-strip`) under it; content on white sheets with a shadow; section headings centred between red rules and gold diamonds; footer indigo `#1E2B45`. On the home page the bands sit on a second sheet after a band where the photo shows, with `site.interlude`. Palette tokens in `globals.css` (accent becomes red, replacing R4's ochre; adds `brocade`, `gold`, `gold-light`, `indigo`). The 404 page sits on a white sheet too. |
+
+Runtime: the images are static assets (not Worker requests, `Cache-Control` 7 days in
+`public/_headers`); the home page HTML grows by under 1 KB.
+
+---
+
 ## Revision 2026-12-06: Khuổi Hoa name, menu and footer
 
 Status: **approved** 2026-12-06 (Q1: b, Q2: a, Q3: all four, Vietnamese names translated by us, Q4: phone and email). Replaces R1 (category tree) and R2 (name) of the

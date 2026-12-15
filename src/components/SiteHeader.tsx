@@ -5,7 +5,8 @@ import { MenuCard } from "./ArticleCard";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 
 /**
- * Masthead and the ochre menu bar (reading-pages K1, K2, R5). Home and About are fixed
+ * Masthead (the brocade logo on a white veil over the valley photo) and the brocade-red
+ * menu bar (reading-pages K1, K2, R5, R16). Home and About are fixed
  * links; the sections after them are the top-level categories. Hovering or tabbing into a
  * section opens its panel (subcategories + 3 newest articles) with CSS only.
  * Rendered by each page (not the layout): the language switcher needs the page's URLs.
@@ -13,14 +14,15 @@ import { LanguageSwitcher } from "./LanguageSwitcher";
 export async function SiteHeader({ locale, alternates }: { locale: Locale; alternates: Alternates }) {
   const m = getMessages(locale);
   const menu = await getMenu(locale);
-  const link = "block px-3 py-3 text-[15px] font-bold uppercase tracking-[0.06em] text-white/95 hover:bg-accent-dark hover:text-white";
+  const link = "block px-3 py-3 text-[15px] font-bold uppercase tracking-[0.06em] text-white/95 hover:bg-brocade hover:text-white";
 
   return (
-    <header>
+    <header className="masthead-veil">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-paper focus:p-2">
         {m.nav.skipToContent}
       </a>
-      <div className="mx-auto flex max-w-[1140px] items-center justify-end gap-4 px-5 pt-4 xl:px-0">
+      <div className="mx-auto flex max-w-[1180px] flex-wrap items-center justify-between gap-4 px-5 pt-4">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#5a4a2c] sm:text-[13px]">{m.site.label}</p>
         <LanguageSwitcher
           locale={locale}
           alternates={alternates}
@@ -29,16 +31,27 @@ export async function SiteHeader({ locale, alternates }: { locale: Locale; alter
         />
       </div>
 
-      {/* Masthead: the Khuổi Hoa wordmark and tagline (K1) */}
-      <div className="mx-auto max-w-[1140px] px-5 pb-7 pt-5 sm:pt-8 xl:px-0">
-        <Link href={`/${locale}`} className="inline-block text-accent">
-          <span className="block text-[52px] font-bold leading-[0.9] tracking-[-0.02em] sm:text-[96px] lg:text-[128px]">{m.site.name}</span>
-          <span className="mt-3 block pl-1 text-[13px] font-semibold uppercase tracking-[0.22em] text-accent-dark sm:text-base">{m.site.tagline}</span>
+      {/* Masthead: the logo and tagline (K1). The logo has a white background, which
+          multiply blends into the veil. */}
+      <div className="px-5 pb-10 pt-3 text-center sm:pb-14">
+        <Link href={`/${locale}`} className="mx-auto block w-[min(860px,94%)]">
+          {/* eslint-disable-next-line @next/next/no-img-element -- static asset, no optimizer on Workers */}
+          <img
+            src="/brand/khuoi-hoa-logo-860.webp"
+            srcSet="/brand/khuoi-hoa-logo-860.webp 860w, /brand/khuoi-hoa-logo-1720.webp 1720w"
+            sizes="(min-width: 915px) 860px, 94vw"
+            width={860}
+            height={287}
+            alt={m.site.logoAlt}
+            fetchPriority="high"
+            className="block h-auto w-full mix-blend-multiply"
+          />
         </Link>
+        <p className="mt-3 text-[13px] font-semibold uppercase tracking-[0.32em] text-accent sm:text-[15px]">{m.site.tagline}</p>
       </div>
 
-      <nav aria-label={m.nav.menu} className="sticky top-0 z-30 bg-paper/0">
-        <div className="relative mx-auto max-w-[1140px] bg-accent xl:px-0">
+      <nav aria-label={m.nav.menu} className="sticky top-0 z-30 bg-accent">
+        <div className="relative mx-auto max-w-[1180px]">
           {/* Mobile: native disclosure, no JavaScript */}
           <details className="group md:hidden">
             <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-[15px] font-bold uppercase tracking-[0.06em] text-white">
@@ -77,7 +90,7 @@ export async function SiteHeader({ locale, alternates }: { locale: Locale; alter
           </details>
 
           {/* Desktop: the bar with a panel per section */}
-          <ul className="hidden flex-wrap items-stretch px-1 md:flex">
+          <ul className="hidden flex-wrap items-stretch justify-center px-1 md:flex">
             <li>
               <Link href={`/${locale}`} className={link}>
                 {m.nav.home}
@@ -90,7 +103,7 @@ export async function SiteHeader({ locale, alternates }: { locale: Locale; alter
             </li>
             {menu.map((c) => (
               <li key={c.id} className="group">
-                <Link href={`/${locale}/category/${c.slug}`} className={`${link} group-hover:bg-[#d39a3d] group-focus-within:bg-[#d39a3d]`}>
+                <Link href={`/${locale}/category/${c.slug}`} className={`${link} group-hover:bg-brocade group-focus-within:bg-brocade`}>
                   {c.name}
                 </Link>
                 {(c.children.length > 0 || c.latest.length > 0) && (
@@ -131,6 +144,7 @@ export async function SiteHeader({ locale, alternates }: { locale: Locale; alter
             ))}
           </ul>
         </div>
+        <div aria-hidden className="brocade-strip h-1.5" />
       </nav>
     </header>
   );

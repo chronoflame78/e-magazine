@@ -25,7 +25,7 @@ export default async function LocaleLayout({ children, params }: Props) {
   const locale = hasLocale(raw) ? raw : DEFAULT_LOCALE;
   return (
     <html lang={locale} className={`${sans.variable} antialiased`}>
-      <body className="min-h-screen">{children}</body>
+      <body className="site-bg min-h-screen">{children}</body>
     </html>
   );
 }

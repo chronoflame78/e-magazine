@@ -1,30 +1,50 @@
 import type { ReactNode } from "react";
-import type { Locale } from "@/lib/i18n";
+import { getMessages, type Locale } from "@/lib/i18n";
 import type { Alternates } from "@/lib/queries";
 import { Sidebar } from "./Sidebar";
 import { SiteFooter } from "./SiteFooter";
 import { SiteHeader } from "./SiteHeader";
 
+/** White sheet the content sits on, over the background photo (reading-pages R16). */
+const sheet = "mx-auto max-w-[1180px] px-3 sm:px-4";
+const paper = "bg-paper px-4 py-8 shadow-[0_20px_60px_rgb(0_0_0/0.25)] sm:p-10";
+
 /**
  * Header + main + footer. `alternates` feeds the language switcher. With `sidebar`, the
  * content sits in a column beside the featured list (reading-pages R8); `before` spans
- * the full width above both (the home mosaic), `after` below both (the home bands).
+ * the full width above both (the home mosaic). `after` (the home bands) goes on a second
+ * sheet, below a band where the background photo shows through (R16).
  */
 export function PageShell({ locale, alternates, children, sidebar, before, after }: { locale: Locale; alternates: Alternates; children: ReactNode; sidebar?: boolean; before?: ReactNode; after?: ReactNode }) {
+  const m = getMessages(locale);
   return (
     <>
       <SiteHeader locale={locale} alternates={alternates} />
-      <main id="main" className="mx-auto max-w-[1140px] px-5 py-10 xl:px-0">
-        {before}
-        {sidebar ? (
-          <div className="grid gap-14 lg:grid-cols-[minmax(0,1fr)_300px]">
-            <div className="min-w-0">{children}</div>
-            <Sidebar locale={locale} />
+      <main id="main">
+        <div className={`${sheet} mt-8 sm:mt-10`}>
+          <div className={paper}>
+            {before}
+            {sidebar ? (
+              <div className="grid gap-14 lg:grid-cols-[minmax(0,1fr)_300px]">
+                <div className="min-w-0">{children}</div>
+                <Sidebar locale={locale} />
+              </div>
+            ) : (
+              children
+            )}
           </div>
-        ) : (
-          children
+        </div>
+        {after && (
+          <>
+            <div className="bg-black/30 px-5 py-24 text-center sm:py-40">
+              <p className="text-[13px] font-bold uppercase tracking-[0.3em] text-gold-light">{m.site.name}</p>
+              <p className="mx-auto mt-4 max-w-[760px] text-3xl font-bold leading-tight text-white [text-shadow:0_2px_18px_rgb(0_0_0/0.45)] sm:text-5xl">{m.site.interlude}</p>
+            </div>
+            <div className={sheet}>
+              <div className={`${paper} [&>section:first-child]:mt-0`}>{after}</div>
+            </div>
+          </>
         )}
-        {after}
       </main>
       <SiteFooter locale={locale} />
     </>

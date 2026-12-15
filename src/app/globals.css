@@ -13,9 +13,14 @@
   --color-ink: #161616;
   --color-muted: #484848;
   --color-rule: #e2e2e2;
-  --color-accent: #a87426;
-  --color-accent-dark: #8a5d1c;
-  --color-accent-soft: #f4ecdf;
+  /* Brocade palette taken from the Khuổi Hoa logo (reading-pages R16). */
+  --color-accent: #8f2a24;
+  --color-accent-dark: #6f1f1a;
+  --color-accent-soft: #f6e8e5;
+  --color-brocade: #a3322a;
+  --color-gold: #c08a2e;
+  --color-gold-light: #f0c674;
+  --color-indigo: #1e2b45;
   --color-chip: #eeeeee;
   --color-night: #10100f;
 }
@@ -29,6 +34,30 @@ body {
   color: var(--color-ink);
   font-family: var(--font-sans);
   text-rendering: optimizeLegibility;
+}
+
+/* Public pages (R16): the valley photo stays still behind the page. A fixed pseudo-element
+   instead of `background-attachment: fixed`, which phones ignore or render zoomed. */
+body.site-bg {
+  background: #26331f;
+}
+
+body.site-bg::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: #26331f url("/brand/background.webp") center top / cover no-repeat;
+}
+
+/* The masthead fades from white into the photo, so the logo (white background) blends in. */
+.masthead-veil {
+  background: linear-gradient(to bottom, rgb(255 255 255 / 0.97) 0%, rgb(255 255 255 / 0.9) 72%, rgb(255 255 255 / 0) 100%);
+}
+
+/* Woven band in the logo's colours, under the menu and over the footer. */
+.brocade-strip {
+  background: repeating-linear-gradient(135deg, var(--color-brocade) 0 6px, var(--color-gold) 6px 12px, var(--color-indigo) 12px 18px, var(--color-gold) 18px 24px);
 }
 
 /* Long-form article body: Josefin's small x-height needs a larger size and open leading (R3). */

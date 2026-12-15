@@ -4,7 +4,7 @@ import type { ArticleCard as Card } from "@/lib/queries";
 import { MediaImage } from "./MediaImage";
 
 // Article cards in the reference magazine's styles (reading-pages R7–R11):
-// - "highlight": photo, ochre uppercase title, excerpt, category chip (home Highlights)
+// - "highlight": photo, uppercase title, excerpt, category chip (home Highlights)
 // - "tile": photo with the title in white over a dark gradient (mosaic, home bands)
 // - "row": photo left, text right (category, author and tag pages)
 // - "mini": small thumbnail + title (sidebar, related stories)
@@ -40,8 +40,8 @@ export function HighlightCard({ article, locale }: { article: Card; locale: Loca
       <Link href={href(locale, article)} className="block overflow-hidden">
         <Photo article={article} sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw" className="aspect-[3/2] w-full object-cover transition duration-500 hover:scale-[1.03]" />
       </Link>
-      <h3 className={`mt-6 text-xl text-accent ${title}`}>
-        <Link href={href(locale, article)} className="hover:text-accent-dark">
+      <h3 className={`mt-6 text-xl text-ink ${title}`}>
+        <Link href={href(locale, article)} className="hover:text-accent">
           {article.title}
         </Link>
       </h3>
@@ -77,8 +77,8 @@ export function RowCard({ article, locale }: { article: Card; locale: Locale }) 
         <Photo article={article} sizes="(min-width: 640px) 260px, 100vw" className="aspect-[3/2] w-full object-cover transition duration-500 hover:scale-[1.03]" />
       </Link>
       <div>
-        <h2 className={`text-xl text-accent ${title}`}>
-          <Link href={href(locale, article)} className="hover:text-accent-dark">
+        <h2 className={`text-xl text-ink ${title}`}>
+          <Link href={href(locale, article)} className="hover:text-accent">
             {article.title}
           </Link>
         </h2>
@@ -100,8 +100,8 @@ export function MiniCard({ article, locale }: { article: Card; locale: Locale })
       <Link href={href(locale, article)} className="block w-24 shrink-0 overflow-hidden">
         <Photo article={article} sizes="96px" className="aspect-[3/2] w-full object-cover" />
       </Link>
-      <h3 className={`text-[13px] text-accent ${title}`}>
-        <Link href={href(locale, article)} className="hover:text-accent-dark">
+      <h3 className={`text-[13px] text-ink ${title}`}>
+        <Link href={href(locale, article)} className="hover:text-accent">
           {article.title}
         </Link>
       </h3>

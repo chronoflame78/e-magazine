@@ -24,31 +24,31 @@ export function LanguageSwitcher({
   unavailableLabel: string;
 }) {
   return (
-    <nav aria-label={labels.label} className="flex items-center gap-3 text-sm">
+    <nav aria-label={labels.label} className="flex items-center gap-1 rounded-full bg-accent/10 p-1 text-[13px] font-bold tracking-[0.1em]">
       {LOCALES.map((target) => {
         if (target === locale) {
           return (
-            <span key={target} aria-current="true" className="font-semibold text-ink" lang={target}>
+            <span key={target} aria-current="true" className="rounded-full bg-accent px-3.5 py-1.5 text-white" lang={target}>
               {target.toUpperCase()}
             </span>
           );
         }
         const href = alternates[target];
         return (
-          <span key={target} className="flex items-center gap-2">
+          <span key={target} className="flex items-center gap-1">
             <Link
               href={href ?? `/${target}`}
               hrefLang={target}
               lang={target}
               onClick={() => rememberLocale(target)}
               title={href ? labels[target] : unavailableLabel}
-              className="text-muted underline-offset-4 hover:text-accent hover:underline"
+              className="rounded-full px-3.5 py-1.5 text-accent hover:bg-accent/15"
               data-testid={`switch-${target}`}
             >
               {target.toUpperCase()}
             </Link>
             {!href && (
-              <span className="hidden text-xs text-muted sm:inline" data-testid="switch-unavailable">
+              <span className="hidden pr-3 text-xs font-normal tracking-normal text-muted sm:inline" data-testid="switch-unavailable">
                 {unavailableLabel}
               </span>
             )}
