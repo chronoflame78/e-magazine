@@ -4,7 +4,7 @@ import type { ArticleCard as Card } from "@/lib/queries";
 import { MediaImage } from "./MediaImage";
 
 // Article cards in the reference magazine's styles (reading-pages R7–R11):
-// - "highlight": photo, title, excerpt, category chip (home Highlights)
+// - "highlight": photo, red section label, title, excerpt (home Highlights)
 // - "tile": photo with the title in white over a dark gradient (mosaic, home bands)
 // - "row": photo left, text right (category, author and tag pages)
 // - "mini": small thumbnail + title (sidebar, related stories)
@@ -37,36 +37,48 @@ export function CategoryChip({ locale, article }: { locale: Locale; article: Car
   );
 }
 
+/** Photo, red section label, title, excerpt (R16 mock-up: no date, no rule). */
 export function HighlightCard({ article, locale }: { article: Card; locale: Locale }) {
   return (
-    <article className="border-b border-dotted border-rule pb-8">
+    <article>
       <Link href={href(locale, article)} className="block overflow-hidden">
         <Photo article={article} sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw" className="aspect-[3/2] w-full object-cover transition duration-500 hover:scale-[1.03]" />
       </Link>
-      <h3 className={`mt-5 text-[21px] leading-[1.25] text-ink ${title}`}>
+      {article.category && (
+        <Link href={`/${locale}/category/${article.category.slug}`} className="mt-3.5 block text-xs font-bold uppercase tracking-[0.2em] text-accent hover:text-brocade">
+          {article.category.name}
+        </Link>
+      )}
+      <h3 className={`text-[21px] leading-[1.25] text-ink ${article.category ? "mt-1.5" : "mt-3.5"} ${title}`}>
         <Link href={href(locale, article)} className="hover:text-accent">
           {article.title}
         </Link>
       </h3>
-      {article.excerpt && <p className="mt-3 line-clamp-3 text-[15px] leading-relaxed text-muted">{article.excerpt}</p>}
-      <div className="mt-4 flex items-center gap-3">
-        <CategoryChip locale={locale} article={article} />
-        <time dateTime={article.publishedAt} className="pt-0.5 text-xs text-muted">
-          {formatDate(article.publishedAt, locale)}
-        </time>
-      </div>
+      {article.excerpt && <p className="mt-2 line-clamp-3 text-[15px] leading-[1.55] text-muted">{article.excerpt}</p>}
     </article>
   );
 }
 
-export function TileCard({ article, locale, className = "", sizes, priority, large }: { article: Card; locale: Locale; className?: string; sizes: string; priority?: boolean; large?: boolean }) {
+/**
+ * Photo with the title in white, bottom left, over a dark gradient (R16 mock-up).
+ * `details` adds the gold category label above the title (home mosaic) and, on large
+ * tiles, the excerpt under it. Only the mosaic's lead tile gets the 26–40 px title; large
+ * tiles in the home bands stay at 22–26 px.
+ */
+export function TileCard({ article, locale, className = "", sizes, priority, large, details }: { article: Card; locale: Locale; className?: string; sizes: string; priority?: boolean; large?: boolean; details?: boolean }) {
   return (
     <article className={`group relative overflow-hidden bg-night ${className}`}>
       <Link href={href(locale, article)} className="absolute inset-0">
         <Photo article={article} sizes={sizes} priority={priority} className="size-full object-cover transition duration-700 group-hover:scale-[1.04]" />
-        <span className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
-        <span className="absolute inset-x-0 bottom-0 p-5 text-center sm:p-7">
-          <span className={`block text-white drop-shadow ${title} ${large ? "text-[26px] leading-[1.12] sm:text-[32px] lg:text-[40px]" : "text-lg leading-[1.2] sm:text-xl"}`}>{article.title}</span>
+        <span className="absolute inset-0 bg-[linear-gradient(to_top,rgba(10,12,16,0.82)_0%,rgba(10,12,16,0.25)_55%,rgba(10,12,16,0)_100%)]" />
+        <span className={`absolute inset-x-0 bottom-0 text-white ${large ? "px-5 pb-5 sm:px-7 sm:pb-[26px]" : "px-[18px] pb-4"}`}>
+          {details && article.category && (
+            <span className={`block font-bold uppercase tracking-[0.2em] text-gold-light ${large ? "mb-2.5 text-[13px]" : "mb-1.5 text-xs"}`}>{article.category.name}</span>
+          )}
+          <span className={`block ${title} ${large ? (details ? "text-[26px] leading-[1.12] sm:text-[32px] lg:text-[40px]" : "text-[22px] leading-[1.18] sm:text-[26px]") : "text-lg leading-[1.2] sm:text-xl"}`}>{article.title}</span>
+          {details && large && article.excerpt && (
+            <span className="mt-3 line-clamp-2 hidden max-w-[620px] text-base leading-normal text-white/90 sm:block">{article.excerpt}</span>
+          )}
         </span>
       </Link>
     </article>

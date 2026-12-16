@@ -17,39 +17,43 @@ export async function SiteHeader({ locale, alternates }: { locale: Locale; alter
   const link = "block px-3 py-3 text-[15px] font-bold uppercase tracking-[0.06em] text-white/95 hover:bg-brocade hover:text-white";
 
   return (
-    <header className="masthead-veil">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-paper focus:p-2">
-        {m.nav.skipToContent}
-      </a>
-      <div className="mx-auto flex max-w-[1180px] flex-wrap items-center justify-between gap-4 px-5 pt-4">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#5a4a2c] sm:text-[13px]">{m.site.label}</p>
-        <LanguageSwitcher
-          locale={locale}
-          alternates={alternates}
-          labels={{ label: m.switcher.label, vi: m.switcher.vi, en: m.switcher.en }}
-          unavailableLabel={m.switcher.unavailable}
-        />
-      </div>
-
-      {/* Masthead: the logo and tagline (K1). The logo has a white background, which
-          multiply blends into the veil. */}
-      <div className="px-5 pb-10 pt-3 text-center sm:pb-14">
-        <Link href={`/${locale}`} className="mx-auto block w-[min(860px,94%)]">
-          {/* eslint-disable-next-line @next/next/no-img-element -- static asset, no optimizer on Workers */}
-          <img
-            src="/brand/khuoi-hoa-logo-860.webp"
-            srcSet="/brand/khuoi-hoa-logo-860.webp 860w, /brand/khuoi-hoa-logo-1720.webp 1720w"
-            sizes="(min-width: 915px) 860px, 94vw"
-            width={860}
-            height={287}
-            alt={m.site.logoAlt}
-            fetchPriority="high"
-            className="block h-auto w-full mix-blend-multiply"
+    <>
+      <header className="masthead-veil">
+        <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-paper focus:p-2">
+          {m.nav.skipToContent}
+        </a>
+        <div className="mx-auto flex max-w-[1180px] flex-wrap items-center justify-between gap-4 px-5 pt-4">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#5a4a2c] sm:text-[13px]">{m.site.label}</p>
+          <LanguageSwitcher
+            locale={locale}
+            alternates={alternates}
+            labels={{ label: m.switcher.label, vi: m.switcher.vi, en: m.switcher.en }}
+            unavailableLabel={m.switcher.unavailable}
           />
-        </Link>
-        <p className="mt-3 text-[13px] font-semibold uppercase tracking-[0.32em] text-accent sm:text-[15px]">{m.site.tagline}</p>
-      </div>
+        </div>
 
+        {/* Masthead: the logo and tagline (K1). The logo has a white background, which
+            multiply blends into the veil. */}
+        <div className="px-5 pb-10 pt-3 text-center sm:pb-14">
+          <Link href={`/${locale}`} className="mx-auto block w-[min(860px,94%)]">
+            {/* eslint-disable-next-line @next/next/no-img-element -- static asset, no optimizer on Workers */}
+            <img
+              src="/brand/khuoi-hoa-logo-860.webp"
+              srcSet="/brand/khuoi-hoa-logo-860.webp 860w, /brand/khuoi-hoa-logo-1720.webp 1720w"
+              sizes="(min-width: 915px) 860px, 94vw"
+              width={860}
+              height={287}
+              alt={m.site.logoAlt}
+              fetchPriority="high"
+              className="block h-auto w-full mix-blend-multiply"
+            />
+          </Link>
+          <p className="mt-3 text-[13px] font-semibold uppercase tracking-[0.32em] text-accent sm:text-[15px]">{m.site.tagline}</p>
+        </div>
+      </header>
+
+      {/* Outside <header> so it stays pinned while the whole page scrolls (sticky only
+          works within its parent). */}
       <nav aria-label={m.nav.menu} className="sticky top-0 z-30 bg-accent">
         <div className="relative mx-auto max-w-[1180px]">
           {/* Mobile: native disclosure, no JavaScript */}
@@ -57,7 +61,7 @@ export async function SiteHeader({ locale, alternates }: { locale: Locale; alter
             <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-[15px] font-bold uppercase tracking-[0.06em] text-white">
               {m.nav.menu} <span className="transition group-open:rotate-180">▾</span>
             </summary>
-            <ul className="space-y-1 bg-paper px-4 pb-5 pt-2 shadow-lg">
+            <ul className="max-h-[calc(100dvh-60px)] space-y-1 overflow-y-auto bg-paper px-4 pb-5 pt-2 shadow-lg">
               <li>
                 <Link href={`/${locale}`} className="block py-2 font-bold uppercase tracking-[0.08em]">
                   {m.nav.home}
@@ -146,6 +150,6 @@ export async function SiteHeader({ locale, alternates }: { locale: Locale; alter
         </div>
         <div aria-hidden className="brocade-strip h-1.5" />
       </nav>
-    </header>
+    </>
   );
 }

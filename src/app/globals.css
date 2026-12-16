@@ -27,6 +27,8 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  /* In-page jumps land below the pinned menu bar (R16). */
+  scroll-padding-top: 4.5rem;
 }
 
 body {

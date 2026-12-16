@@ -38,7 +38,7 @@ function Band({ band, locale, layout }: { band: HomeBand; locale: Locale; layout
     body = <TileCard article={items[0]} locale={locale} large sizes="(min-width: 1140px) 1140px, 100vw" className="aspect-[4/3] sm:aspect-[21/8]" />;
   } else if ((layout === 1 || items.length === 2) && items.length >= 2) {
     body = (
-      <div className="grid gap-1 sm:grid-cols-2">
+      <div className="grid gap-1.5 sm:grid-cols-2">
         {items.slice(0, 2).map((a) => (
           <TileCard key={a.id} article={a} locale={locale} large sizes="(min-width: 1140px) 570px, (min-width: 640px) 50vw, 100vw" className="aspect-[4/3]" />
         ))}
@@ -54,7 +54,7 @@ function Band({ band, locale, layout }: { band: HomeBand; locale: Locale; layout
     );
   } else if (layout === 3 && items.length >= 3) {
     body = (
-      <div className="grid gap-1 sm:grid-cols-3 sm:grid-rows-2">
+      <div className="grid gap-1.5 sm:grid-cols-3 sm:grid-rows-2">
         <TileCard article={items[0]} locale={locale} large sizes="(min-width: 1140px) 760px, 100vw" className="aspect-[4/3] sm:col-span-2 sm:row-span-2 sm:aspect-auto" />
         {items.slice(1, 3).map((a) => (
           <TileCard key={a.id} article={a} locale={locale} sizes={tile} className="aspect-[4/3]" />
@@ -63,7 +63,7 @@ function Band({ band, locale, layout }: { band: HomeBand; locale: Locale; layout
     );
   } else {
     body = (
-      <div className="grid gap-1 sm:grid-cols-3">
+      <div className="grid gap-1.5 sm:grid-cols-3">
         {items.slice(0, 3).map((a) => (
           <TileCard key={a.id} article={a} locale={locale} sizes={tile} className="aspect-[5/4]" />
         ))}
@@ -88,10 +88,10 @@ export default async function HomePage({ params }: Props) {
   const [lead, ...side] = home.mosaic;
 
   const mosaic = lead ? (
-    <div className="mb-16 grid gap-1 md:grid-cols-3 md:grid-rows-2">
-      <TileCard article={lead} locale={locale} large priority sizes="(min-width: 1140px) 760px, 100vw" className="aspect-[4/3] md:col-span-2 md:row-span-2 md:aspect-auto md:min-h-[520px]" />
+    <div className="mb-16 grid gap-1.5 md:grid-cols-3 md:grid-rows-2">
+      <TileCard article={lead} locale={locale} large details priority sizes="(min-width: 1140px) 760px, 100vw" className="aspect-[4/3] md:col-span-2 md:row-span-2 md:aspect-auto md:min-h-[546px]" />
       {side.map((a) => (
-        <TileCard key={a.id} article={a} locale={locale} sizes="(min-width: 1140px) 380px, 100vw" className="aspect-[4/3] md:aspect-auto md:min-h-[258px]" />
+        <TileCard key={a.id} article={a} locale={locale} details sizes="(min-width: 1140px) 380px, 100vw" className="aspect-[4/3] md:aspect-auto md:min-h-[270px]" />
       ))}
     </div>
   ) : null;
@@ -105,7 +105,7 @@ export default async function HomePage({ params }: Props) {
       {home.highlights.length > 0 && (
         <section>
           <SectionHeading>{m.list.highlights}</SectionHeading>
-          <div className="grid gap-x-8 gap-y-10 sm:grid-cols-2">
+          <div className="grid gap-x-7 gap-y-9 sm:grid-cols-2">
             {home.highlights.map((a) => (
               <HighlightCard key={a.id} article={a} locale={locale} />
             ))}
