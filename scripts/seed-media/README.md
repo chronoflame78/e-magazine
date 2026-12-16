@@ -14,5 +14,6 @@ These are sample data only. Replace them with your own photos before the site go
 (`SITE_INDEXING=on`), or keep the credits as they are.
 
 Exception: the `luong-noi-*` photos are the Khuổi Hoa team's own photos, from their draft of
-"Luống Nọi: Where Mist Lingers and the Shuttle Flies" (the Google Doc linked in `manifest.json`).
+"Luống Nọi: Where Mist Lingers and the Shuttle Flies" and of their articles 2–9 (the Google Doc
+linked in `manifest.json`).
 They are credited "Khuổi Hoa" and are not under a Commons license.
