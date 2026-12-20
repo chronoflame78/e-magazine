@@ -28,7 +28,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
-/** The section bands cycle through four layouts, as on the reference (R7). */
+/**
+ * The section bands cycle through the reference's layouts (R7). The two-large-tiles layout
+ * is only used when a band has exactly two articles: the second band (Photography) shows
+ * three tiles like the first (Sections), as the editors asked.
+ */
 function Band({ band, locale, layout }: { band: HomeBand; locale: Locale; layout: number }) {
   const m = getMessages(locale);
   const items = band.items;
@@ -36,7 +40,7 @@ function Band({ band, locale, layout }: { band: HomeBand; locale: Locale; layout
   let body;
   if (items.length === 1) {
     body = <TileCard article={items[0]} locale={locale} large sizes="(min-width: 1140px) 1140px, 100vw" className="aspect-[4/3] sm:aspect-[21/8]" />;
-  } else if ((layout === 1 || items.length === 2) && items.length >= 2) {
+  } else if (items.length === 2) {
     body = (
       <div className="grid gap-1.5 sm:grid-cols-2">
         {items.slice(0, 2).map((a) => (

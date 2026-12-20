@@ -352,6 +352,8 @@ export type CategoryView = Link & {
   description: string | null;
   parent: Link | null;
   children: (Link & { id: number })[];
+  /** A subcategory's parent's children (itself included), for the chips; [] at the top level. */
+  siblings: (Link & { id: number })[];
   alternates: Alternates;
 };
 
@@ -367,11 +369,21 @@ export async function getCategoryBySlug(db: Queryable, locale: Locale, slug: str
     where: eq(categories.id, match.id),
     with: {
       translations: true,
-      parent: { with: { translations: true } },
+      parent: {
+        with: {
+          translations: true,
+          children: { orderBy: [asc(categories.position), asc(categories.id)], with: { translations: true } },
+        },
+      },
       children: { orderBy: [asc(categories.position), asc(categories.id)], with: { translations: true } },
     },
   });
   if (!row) return null;
+  const links = (list: { id: number; translations: { locale: string; name: string; slug: string }[] }[]) =>
+    list.flatMap((c) => {
+      const ct = c.translations.find((x) => x.locale === locale);
+      return ct ? [{ id: c.id, name: ct.name, slug: ct.slug }] : [];
+    });
   const t = row.translations.find((x) => x.locale === locale)!;
   const parentT = row.parent ? pick(row.parent.translations, locale) : undefined;
 
@@ -381,10 +393,8 @@ export async function getCategoryBySlug(db: Queryable, locale: Locale, slug: str
     slug: t.slug,
     description: t.description,
     parent: parentT ? { name: parentT.name, slug: parentT.slug } : null,
-    children: row.children.flatMap((c) => {
-      const ct = c.translations.find((x) => x.locale === locale);
-      return ct ? [{ id: c.id, name: ct.name, slug: ct.slug }] : [];
-    }),
+    children: links(row.children),
+    siblings: row.parent ? links(row.parent.children) : [],
     alternates: Object.fromEntries(row.translations.map((x) => [x.locale, `/${x.locale}/category/${x.slug}`])),
   };
 }

@@ -171,6 +171,17 @@ describe.skipIf(!dbUp)("getCategoryBySlug", () => {
       expect(view?.children.map((c) => c.slug)).toEqual(["qt-sub"]);
       expect(view?.alternates).toEqual({ vi: "/vi/category/qt-cat", en: "/en/category/qt-cat-en" });
       expect(await getCategoryBySlug(tx, "en", "qt-cat")).toBeNull(); // Vietnamese slug in English URL
+      expect(view?.siblings).toEqual([]);
+    }));
+
+  it("gives a subcategory its parent's children, itself included, for the chips", () =>
+    inRollback(async (tx) => {
+      const parent = await category(tx, "sib-parent");
+      await category(tx, "sib-a", parent);
+      await category(tx, "sib-b", parent);
+      const view = await getCategoryBySlug(tx, "vi", "qt-sib-b");
+      expect(view?.siblings.map((c) => c.slug).sort()).toEqual(["qt-sib-a", "qt-sib-b"]);
+      expect(view?.children).toEqual([]);
     }));
 });
 

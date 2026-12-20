@@ -17,3 +17,8 @@ Exception: the `luong-noi-*` photos are the Khuổi Hoa team's own photos, from 
 "Luống Nọi: Where Mist Lingers and the Shuttle Flies" and of their articles 2–9 (the Google Doc
 linked in `manifest.json`).
 They are credited "Khuổi Hoa" and are not under a Commons license.
+
+Exception 2: the `essay-fashion-*` photos (photo essay "Khi thổ cẩm trở thành nguồn cảm hứng thời
+trang") were collected from the web by the Khuổi Hoa team; their original sources and photographers
+are not recorded yet. They are credited "Ảnh sưu tầm / Collected photo" until the team supplies the
+real credits.

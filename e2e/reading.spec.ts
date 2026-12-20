@@ -60,6 +60,35 @@ test("drafts are not public", async ({ request }) => {
   expect((await request.get("/en/nam-dinh-beef-pho")).status()).toBe(404); // English draft of a published article
 });
 
+// Special+ lists the press coverage from src/lib/press.ts; each card opens the outlet in a new tab.
+test("Special+ shows press cards that open the outlet's page in a new tab", async ({ page }) => {
+  // The Special+ menu panel shows the three newest press links (on every page).
+  await page.goto("/vi");
+  const menuLinks = page.locator("nav a[target=_blank]");
+  await expect(menuLinks).toHaveCount(3);
+  await expect(menuLinks.first()).toHaveAttribute("rel", "noopener noreferrer");
+
+  // Special+ labels them "Beyond the Pages" and links to that subsection, which shows them too.
+  await page.goto("/vi/category/mo-rong");
+  await expect(page.locator("main").getByRole("link", { name: "Ngoài trang báo" }).first()).toHaveAttribute("href", "/vi/category/ngoai-trang-bao");
+  // On a subsection the subsection chips stay, with the current one marked.
+  await page.goto("/vi/category/ngoai-trang-bao");
+  const chips = page.getByRole("navigation", { name: "Chuyên mục con" }).getByRole("link");
+  expect(await chips.count()).toBeGreaterThan(1);
+  await expect(chips.and(page.locator("[aria-current=page]"))).toHaveText("Ngoài trang báo");
+  for (const [path, title] of [["/vi/category/mo-rong", "Lời tri ân"], ["/en/category/special", "Acknowledgements"], ["/en/category/beyond-the-pages", "Acknowledgements"]]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { name: title })).toBeVisible();
+    const cards = page.getByTestId("press-card").locator("a");
+    await expect(cards).toHaveCount(4);
+    for (const link of await cards.all()) {
+      await expect(link).toHaveAttribute("href", /^https:\/\//);
+      await expect(link).toHaveAttribute("target", "_blank");
+      await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    }
+  }
+});
+
 // "Chuyến đi của di sản" holds 15 published sample articles: 13 travel pieces and Khuổi Hoa articles 8 and 9 (reading-pages K8).
 test("category pages paginate; page 1 redirects to the plain URL", async ({ page, request }) => {
   await page.goto("/vi/category/chuyen-di-cua-di-san");

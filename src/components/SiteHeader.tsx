@@ -3,6 +3,8 @@ import { getMessages, type Locale } from "@/lib/i18n";
 import { getMenu, type Alternates } from "@/lib/queries";
 import { MenuCard } from "./ArticleCard";
 import { LanguageSwitcher } from "./LanguageSwitcher";
+import { PressMenuCard } from "./PressSection";
+import { pressItems, pressPage } from "@/lib/press";
 
 /**
  * Masthead (the brocade logo on a white veil over the valley photo) and the brocade-red
@@ -132,7 +134,14 @@ export async function SiteHeader({ locale, alternates }: { locale: Locale; alter
                           {m.list.seeAll}
                         </Link>
                       </div>
-                      {c.latest.length > 0 ? (
+                      {pressPage(locale, c.slug) ? (
+                        // Special+ holds no articles: its panel shows the newest press links.
+                        <div className="grid grid-cols-3 gap-6">
+                          {pressItems.slice(0, 3).map((item) => (
+                            <PressMenuCard key={item.url} item={item} locale={locale} />
+                          ))}
+                        </div>
+                      ) : c.latest.length > 0 ? (
                         <div className="grid grid-cols-3 gap-6">
                           {c.latest.map((a) => (
                             <MenuCard key={a.id} article={a} locale={locale} />

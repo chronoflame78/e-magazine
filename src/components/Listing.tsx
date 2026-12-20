@@ -4,11 +4,13 @@ import { notFound } from "next/navigation";
 import { format, getMessages, hasLocale, type Locale } from "@/lib/i18n";
 import { assertPageExists, parsePageParam } from "@/lib/paging";
 import { getAuthorPage, getCategoryPage, getTagPage, type Alternates, type ArticleCard } from "@/lib/queries";
+import { pressPage } from "@/lib/press";
 import { pageMetadata } from "@/lib/seo";
 import { RowCard } from "./ArticleCard";
 import { MediaImage } from "./MediaImage";
 import { PageShell } from "./PageShell";
 import { Pagination, pagePath } from "./Pagination";
+import { PressSection } from "./PressSection";
 import { SectionHeading } from "./SectionHeading";
 
 /** Category, author and tag pages share this shape: a heading, a grid, pagination. */
@@ -25,6 +27,8 @@ type Loaded = {
   description: string | null;
   alternates: Alternates;
   items: ArticleCard[];
+  /** Special+ and Beyond the Pages only: the press coverage cards (src/lib/press.ts). */
+  press?: "special" | "beyond" | null;
 };
 
 async function load(kind: ListingKind, params: ListingParams): Promise<Loaded> {
@@ -39,9 +43,11 @@ async function load(kind: ListingKind, params: ListingParams): Promise<Loaded> {
     const data = await getCategoryPage(locale, slug, page);
     if (!data) notFound();
     const { category } = data;
+    const chips = category.children.length > 0 ? category.children : category.siblings;
     return {
       locale, page, basePath, items: data.items, alternates: category.alternates,
       totalPages: assertPageExists(page, data.total),
+      press: page === 1 ? pressPage(locale, slug) : null,
       title: category.name,
       description: category.description,
       intro: (
@@ -56,13 +62,22 @@ async function load(kind: ListingKind, params: ListingParams): Promise<Loaded> {
           </SectionHeading>
           <p className="-mt-5 text-sm uppercase tracking-[0.2em] text-muted">{format(m.list.section, { name: category.name })}</p>
           {category.description && <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-muted">{category.description}</p>}
-          {category.children.length > 0 && (
+          {/* Subcategory chips; on a subcategory, its siblings stay, with the current one marked. */}
+          {chips.length > 0 && (
             <nav aria-label={m.list.subcategories} className="mt-6 flex flex-wrap gap-2">
-              {category.children.map((c) => (
-                <Link key={c.id} href={`/${locale}/category/${c.slug}`} className="bg-chip px-3 pb-1.5 pt-2 text-xs font-bold uppercase tracking-[0.12em] text-muted hover:bg-accent hover:text-paper">
-                  {c.name}
-                </Link>
-              ))}
+              {chips.map((c) => {
+                const current = c.id === category.id;
+                return (
+                  <Link
+                    key={c.id}
+                    href={`/${locale}/category/${c.slug}`}
+                    aria-current={current ? "page" : undefined}
+                    className={`px-3 pb-1.5 pt-2 text-xs font-bold uppercase tracking-[0.12em] hover:bg-accent hover:text-paper ${current ? "bg-accent text-paper" : "bg-chip text-muted"}`}
+                  >
+                    {c.name}
+                  </Link>
+                );
+              })}
             </nav>
           )}
         </>
@@ -126,8 +141,9 @@ export async function Listing({ kind, params }: { kind: ListingKind; params: Lis
   return (
     <PageShell locale={d.locale} alternates={d.alternates} sidebar>
       <header className="mb-10">{d.intro}</header>
+      {d.press && <PressSection locale={d.locale} label={d.press === "special"} />}
       {d.items.length === 0 ? (
-        <p className="py-12 text-muted">{m.list.empty}</p>
+        !d.press && <p className="py-12 text-muted">{m.list.empty}</p>
       ) : (
         <div className="space-y-8">
           {d.items.map((a) => (

@@ -43,6 +43,11 @@
     "featured": "Featured",
     "section": "{name} section"
   },
+  "press": {
+    "section": "Beyond the Pages",
+    "readOn": "Read on {outlet}",
+    "newTab": "opens in a new tab"
+  },
   "pagination": {
     "label": "Pagination",
     "previous": "Previous",

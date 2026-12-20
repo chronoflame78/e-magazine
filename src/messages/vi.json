@@ -43,6 +43,11 @@
     "featured": "Tiêu điểm",
     "section": "Chuyên mục {name}"
   },
+  "press": {
+    "section": "Ngoài trang báo",
+    "readOn": "Đọc trên {outlet}",
+    "newTab": "mở trong tab mới"
+  },
   "pagination": {
     "label": "Phân trang",
     "previous": "Trang trước",
