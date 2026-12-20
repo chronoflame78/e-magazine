@@ -66,3 +66,13 @@ test("About exists in both languages, and the footer carries the project and con
   await expect(page.getByRole("heading", { level: 1, name: "About Khuổi Hoa" })).toBeVisible();
   await expect(page.locator("main")).toContainText("Dear readers,");
 });
+
+test("the back-to-top button appears after scrolling and returns to the top", async ({ page }) => {
+  await page.goto("/vi/luong-noi-mien-ky-uc");
+  const button = page.getByRole("link", { name: "Lên đầu trang" });
+  await expect(button).toBeHidden(); // at the top, not shown yet
+  await page.mouse.wheel(0, 2000);
+  await expect(button).toBeVisible();
+  await button.click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+});

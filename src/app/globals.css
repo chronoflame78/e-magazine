@@ -119,3 +119,33 @@ body.site-bg::before {
 .article-body figure.editor-video.ProseMirror-selectednode {
   outline: 3px solid var(--color-accent);
 }
+
+/* Back-to-top button (PageShell): a plain link to #top, no JavaScript. It scrolls smoothly
+   unless the reader asks for less motion, and where the browser supports scroll-driven
+   animations it only appears once the page has scrolled (elsewhere it is always shown). */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  .back-to-top {
+    animation: back-to-top-reveal linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 400px;
+  }
+}
+
+@keyframes back-to-top-reveal {
+  0%, 60% {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(12px);
+  }
+  100% {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+}

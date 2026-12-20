@@ -50,6 +50,17 @@ export function PageShell({ locale, alternates, current, children, sidebar, befo
         )}
       </main>
       <SiteFooter locale={locale} />
+      {/* "#top" scrolls to the top of the page (HTML spec), without an element of that id. */}
+      <a
+        href="#top"
+        aria-label={m.nav.backToTop}
+        title={m.nav.backToTop}
+        className="back-to-top fixed bottom-5 right-5 z-40 flex size-12 items-center justify-center rounded-full bg-accent text-white shadow-lg ring-2 ring-white/80 transition-colors hover:bg-brocade hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-light sm:bottom-8 sm:right-8"
+      >
+        <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M6 15l6-6 6 6" />
+        </svg>
+      </a>
     </>
   );
 }
