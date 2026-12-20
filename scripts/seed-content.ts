@@ -13,6 +13,14 @@ export type CategoryKey =
   | "videos"
   | "special" | "beyondPages" | "creativeWorks" | "fieldNotes" | "making";
 export type AuthorKey = "an" | "bich" | "chau" | "dung" | "ha" | "khuoiHoa" | "kimLinh";
+
+/**
+ * The made-up writers of the first test content (Hạ Long, Hội An, phở…). Their articles,
+ * the draft, and the photos only they use are seeded locally, where the tests rely on them,
+ * but never into production (`pnpm db:seed:prod`): the live site shows Khuổi Hoa content only.
+ */
+export const DEMO_AUTHORS: readonly AuthorKey[] = ["an", "bich", "chau", "dung", "ha"];
+export const isDemo = (a: { authors: AuthorKey[] }) => a.authors.every((k) => DEMO_AUTHORS.includes(k));
 export type TagKey = "heritage" | "nature" | "festivals" | "crafts" | "riverLife";
 
 export const categories: { key: CategoryKey; parent?: CategoryKey; position: number; vi: [string, string]; en: [string, string]; description?: [string, string] }[] = [
@@ -130,6 +138,7 @@ export const photos: Record<string, { vi: [string, string?]; en: [string, string
   "luong-noi-presenting-cloth": { vi: ["Nghệ nhân Nông Thị Thược và một người trẻ ngồi cạnh nhau, cùng cầm tấm thổ cẩm hồng, xanh", "Người thợ Luống Nọi giới thiệu tấm thổ cẩm dệt tay"], en: ["Artisan Nông Thị Thược and a young person sitting side by side, holding a pink and green brocade", "A Luống Nọi weaver presenting a handwoven brocade cloth"] },
   "luong-noi-motif-talk": { vi: ["Bàn tay người thợ chỉ vào hoa văn trên tấm thổ cẩm đang được một người khác cầm xem", "Người thợ giới thiệu hoa văn trên một sản phẩm thổ cẩm"], en: ["A weaver’s hand pointing at the motifs of a brocade panel held by another person", "A weaver explaining the motifs on a brocade piece"] },
   "luong-noi-bags-cabinet": { vi: ["Hai chiếc túi thổ cẩm hoa văn đỏ, xanh lá treo trong tủ kính", "Túi thổ cẩm Luống Nọi, sản phẩm gắn với đời sống hằng ngày"], en: ["Two brocade bags with red and green motifs hanging in a glass cabinet", "Luống Nọi brocade bags, made for everyday use"] },
+  "luong-noi-video-cover": { vi: ["Những chiếc túi thổ cẩm Tày hoa văn đỏ, xanh lá, vàng"], en: ["Tày brocade bags with red, green and yellow motifs"] },
   // Photo essays (chùm ảnh 1–5): no caption, the text under each photo is in the article body.
   "essay-memories-1": { vi: ["Con đường nhựa chạy giữa những ngôi nhà mái tôn dưới chân núi đá vôi"], en: ["A paved road between houses with metal roofs at the foot of a limestone mountain"] },
   "essay-memories-2": { vi: ["Biển đỏ “Khu dân cư nông thôn mới – Xóm Luống Nọi” dưới mái hiên, bên dưới là biển chỉ dẫn màu vàng"], en: ["A red sign reading “New Rural Residential Area – Luống Nọi Hamlet” under an eave, with a yellow direction sign below"] },
@@ -1344,6 +1353,28 @@ export const articles: SeedArticle[] = [
   },
 
   // ---------------------------------------------------------------- Videos (reading-pages R13, R14)
+  {
+    // Khuổi Hoa: the team's film on the KLTM YouTube channel (published 2026-12-20).
+    category: "videos", hero: "luong-noi-video-cover", authors: ["khuoiHoa"], tags: ["heritage", "crafts"], publishedAt: "2026-12-20T21:00:00+07:00",
+    vi: {
+      title: "Video: Thổ cẩm Tày nơi làng nghề Luống Nọi", slug: "video-tho-cam-tay-noi-lang-nghe-luong-noi",
+      excerpt: "Theo chân chúng tôi “đi tìm người dệt bình minh”: bảy phút ở làng nghề dệt thổ cẩm Luống Nọi, xóm Cốc Chủ, xã Hà Quảng, tỉnh Cao Bằng.",
+      body: [
+        "Theo chân chúng tôi “đi tìm người dệt bình minh” ở xóm Cốc Chủ (xã Hà Quảng, tỉnh Cao Bằng), nơi người Tày Luống Nọi vẫn giữ nghề dệt thổ cẩm qua nhiều thế hệ.",
+        { youtube: "03e2RC5sUBU", caption: "Thổ cẩm Tày nơi làng nghề Luống Nọi · KLTM / YouTube" },
+        "Xem thêm chùm ảnh “Đi tìm người dệt bình minh” trong chuyên mục Chùm ảnh.",
+      ],
+    },
+    en: {
+      title: "Video: Tày Brocade in the Craft Village of Luống Nọi", slug: "video-tay-brocade-in-the-craft-village-of-luong-noi",
+      excerpt: "Follow us in “searching for the dawn weaver”: seven minutes in the brocade weaving village of Luống Nọi, Cốc Chủ hamlet, Hà Quảng commune, Cao Bằng province.",
+      body: [
+        "Follow us in “searching for the dawn weaver” in Cốc Chủ hamlet (Hà Quảng commune, Cao Bằng province), where the Luống Nọi Tày have kept their brocade weaving alive for generations.",
+        { youtube: "03e2RC5sUBU", caption: "Thổ cẩm Tày nơi làng nghề Luống Nọi · KLTM / YouTube" },
+        "See also the photo essay “Searching for the Dawn Weaver” in Photography.",
+      ],
+    },
+  },
   {
     category: "videos", hero: "ha-long-kayaks", authors: ["dung"], tags: ["heritage", "nature"], publishedAt: "2026-11-21T07:00:00Z",
     vi: {

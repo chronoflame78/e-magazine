@@ -58,7 +58,7 @@ export default async function ArticlePage({ params }: Props) {
   };
 
   return (
-    <PageShell locale={locale} alternates={article.alternates} sidebar>
+    <PageShell locale={locale} alternates={article.alternates} current={`/${locale}/category/${article.category.slug}`}>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(structuredData)} />
       <ArticleView locale={locale} article={article} />
 

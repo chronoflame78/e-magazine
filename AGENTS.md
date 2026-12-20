@@ -110,14 +110,14 @@ docker-compose.yml     local Postgres
 | `pnpm lint` | ESLint |
 | `pnpm db:generate` | Generate a SQL migration from `src/db/schema.ts` |
 | `pnpm db:migrate` | Apply migrations to `DATABASE_URL` |
-| `pnpm db:seed` | Replace local content with sample data (refuses non-local databases) |
+| `pnpm db:seed` | Replace local content with sample data (refuses non-local databases). Includes the demo articles the tests need; `--no-demo` leaves them out, as production does |
 | `pnpm db:studio` | Drizzle Studio (local DB browser) |
 | `pnpm test` | Vitest: unit + database tests (need `pnpm db:up` + `pnpm db:migrate`, otherwise skipped with a warning) |
 | `pnpm test:e2e` | Playwright against a fresh `pnpm preview` (needs `pnpm db:seed`; port 8787 free; admin tests need `E2E_ADMIN_PASSWORD` in `.dev.vars`) |
 | `pnpm cf-typegen` | Regenerate `cloudflare-env.d.ts` after changing `wrangler.jsonc` |
 | `pnpm measure <url>` | Cold/warm timing and cache headers per page type |
 | `pnpm db:migrate:prod` | Apply migrations to production (reads `.prod.vars`) |
-| `pnpm db:seed:prod --yes` | Wipe production content and load sample data (refused once `SITE_INDEXING` is `on`) |
+| `pnpm db:seed:prod --yes` | Wipe production content and load the Khuổi Hoa sample data, without the demo articles (refused once `SITE_INDEXING` is `on`) |
 | `pnpm admin:set-password [--local] [--rotate-session]` | Hash `.admin-password` (gitignored; delete after) into `.dev.vars`, or into the Worker secrets |
 | `pnpm deploy` | Build and deploy the production Worker |
 

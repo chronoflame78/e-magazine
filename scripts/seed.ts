@@ -1,5 +1,6 @@
 // Sample data. Wipes all content tables first, then inserts articles in both languages.
 //   pnpm db:seed                 local Docker database (refuses anything else)
+//   pnpm db:seed --no-demo       same, without the demo content, as production gets it
 //   pnpm db:seed:prod --yes      production, only while SITE_INDEXING is "off"
 // Node 24 runs this TypeScript file natively.
 // Design: docs/features/content-model/design.md, docs/features/deployment/design.md (D8)
@@ -49,7 +50,20 @@ const SEEDER = "seed@localhost";
 type Doc = { type: string; content: unknown[] };
 const SEED_MEDIA_DIR = "scripts/seed-media";
 const SEED_WIDTHS = [480, 960, 1600];
-const manifest = JSON.parse(readFileSync(`${SEED_MEDIA_DIR}/manifest.json`, "utf8")) as Record<string, { width: number; height: number; sizeBytes: number; credit: string }>;
+const fullManifest = JSON.parse(readFileSync(`${SEED_MEDIA_DIR}/manifest.json`, "utf8")) as Record<string, { width: number; height: number; sizeBytes: number; credit: string }>;
+
+// Production gets no demo content (seed-content.ts DEMO_AUTHORS): not their articles, the
+// draft, their author pages, nor the photos and tags only they use.
+const withDemo = !targetProd && !args.includes("--no-demo");
+const articles = withDemo ? c.articles : c.articles.filter((a) => !c.isDemo(a));
+const drafts = withDemo ? [c.draft] : [];
+const authors = withDemo ? c.authors : c.authors.filter((a) => !c.DEMO_AUTHORS.includes(a.key));
+const photosOf = (a: c.SeedArticle) => [a.hero, ...(["vi", "en"] as const).flatMap((l) => a[l]?.body ?? []).map((b) => (typeof b === "object" && "image" in b ? b.image : undefined))];
+const demoOnly = new Set(c.articles.filter(c.isDemo).concat(c.draft).flatMap(photosOf));
+for (const a of articles) for (const k of photosOf(a)) demoOnly.delete(k);
+const manifest = withDemo ? fullManifest : Object.fromEntries(Object.entries(fullManifest).filter(([k]) => !demoOnly.has(k)));
+const usedTags = new Set([...articles, ...drafts].flatMap((a) => a.tags));
+const tags = withDemo ? c.tags : c.tags.filter((t) => usedTags.has(t.key));
 
 await db.transaction(async (tx) => {
   await tx.execute(sql`
@@ -99,7 +113,7 @@ await db.transaction(async (tx) => {
   // Authors
   const authorIds = {} as Record<c.AuthorKey, number>;
   const authorNames = {} as Record<c.AuthorKey, string>;
-  for (const a of c.authors) {
+  for (const a of authors) {
     const [row] = await tx.insert(s.authors).values({ name: a.name, slug: a.slug }).returning({ id: s.authors.id });
     authorIds[a.key] = row.id;
     authorNames[a.key] = a.name;
@@ -111,7 +125,7 @@ await db.transaction(async (tx) => {
 
   // Tags
   const tagIds = {} as Record<c.TagKey, number>;
-  for (const t of c.tags) {
+  for (const t of tags) {
     const [row] = await tx.insert(s.tags).values({}).returning({ id: s.tags.id });
     tagIds[t.key] = row.id;
     await tx.insert(s.tagTranslations).values([
@@ -133,7 +147,7 @@ await db.transaction(async (tx) => {
     }),
   });
 
-  for (const a of [...c.articles, c.draft]) {
+  for (const a of [...articles, ...drafts]) {
     const [row] = await tx
       .insert(s.articles)
       .values({

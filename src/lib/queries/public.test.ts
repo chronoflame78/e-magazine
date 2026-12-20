@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import * as s from "@/db/schema";
 import { dbUp, inRollback, type Tx } from "@/db/test-utils";
-import { eq } from "drizzle-orm";
+import { eq, isNotNull } from "drizzle-orm";
 import { getArticle, getCategoryBySlug, getHome, getMenu, getSidebar, listArticles, lookupArticle, MOSAIC_SIZE, newestPerTopCategory } from "./public";
 
 type Publish = "published" | "draft" | "future";
@@ -215,6 +215,8 @@ describe.skipIf(!dbUp)("featured articles (reading-pages R15)", () => {
   it("puts the most recently featured first, then the newest; the sidebar takes the ones after the mosaic", () =>
     inRollback(async (tx) => {
       await tx.update(s.articles).set({ featuredAt: null }); // ignore the seed data's featured articles (rolled back)
+      // Move the seed data into the past, so a sample article published today can't outrank these.
+      await tx.update(s.articleTranslations).set({ publishedAt: new Date("2000-01-01T00:00:00Z") }).where(isNotNull(s.articleTranslations.publishedAt));
       const cat = await category(tx, "feat");
       // Minutes ago: published (not in the future) and newer than the seed data.
       const day = (d: number) => new Date(Date.now() - (100 - d) * 60_000);

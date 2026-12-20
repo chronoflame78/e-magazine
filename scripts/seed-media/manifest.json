@@ -838,5 +838,13 @@
     "credit": "Ảnh sưu tầm / Collected photo",
     "source": "https://docs.google.com/document/d/1NgmGH82zS46K7NAwQMN42qkrtvt-Ao875x3-5K5oCM4/edit",
     "license": "Collected by the Khuổi Hoa team from the web; original sources not yet recorded"
+  },
+  "luong-noi-video-cover": {
+    "width": 1600,
+    "height": 800,
+    "sizeBytes": 221896,
+    "credit": "KLTM / YouTube",
+    "source": "https://www.youtube.com/watch?v=03e2RC5sUBU",
+    "license": "Video thumbnail, KLTM channel (Khuổi Hoa project)"
   }
 }

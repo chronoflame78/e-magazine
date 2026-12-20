@@ -28,13 +28,15 @@ test("hovering a section opens its panel with subcategories and newest stories",
   await expect(panel.locator("article")).toHaveCount(3);
 });
 
-test("home has the mosaic, highlights and the featured sidebar; articles show the sidebar too", async ({ page }) => {
+test("home has the mosaic, highlights and the featured sidebar; other pages don't", async ({ page }) => {
   await page.goto("/vi");
   await expect(page.getByRole("heading", { name: "Nổi bật" })).toBeVisible();
   const sidebar = page.getByRole("complementary", { name: "Tiêu điểm" });
   await expect(sidebar.locator("article")).toHaveCount(5);
-  await page.goto("/vi/hoi-an-ve-dem");
-  await expect(page.getByRole("complementary", { name: "Tiêu điểm" })).toBeVisible();
+  for (const path of ["/vi/hoi-an-ve-dem", "/vi/category/chum-anh", "/vi/about"]) {
+    await page.goto(path);
+    await expect(page.getByRole("complementary", { name: "Tiêu điểm" })).toHaveCount(0);
+  }
 });
 
 test("video articles embed the player from youtube-nocookie.com, lazily", async ({ page }) => {
@@ -50,10 +52,17 @@ test("About exists in both languages, and the footer carries the project and con
   await page.getByRole("navigation", { name: "Menu" }).locator("a:visible", { hasText: /^Giới thiệu$/ }).first().click();
   await expect(page).toHaveURL(/\/vi\/about$/);
   await expect(page.getByRole("heading", { level: 1, name: "Về Khuổi Hoa" })).toBeVisible();
+  // The editor's letter comes before the project line.
+  const main = page.locator("main");
+  await expect(main).toContainText("Quý độc giả thân mến,");
+  await expect(main).toContainText("Kim Linh Trà My");
+  const text = (await main.textContent()) ?? "";
+  expect(text.indexOf("Kim Linh Trà My")).toBeLessThan(text.indexOf("Một sản phẩm thuộc dự án"));
   await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute("href", /\/en\/about$/);
   const footer = page.locator("footer");
   await expect(footer).toContainText("Học viện Báo chí và Tuyên truyền");
   await expect(footer.locator('a[href^="mailto:"]')).toBeVisible();
   await page.goto("/en/about");
   await expect(page.getByRole("heading", { level: 1, name: "About Khuổi Hoa" })).toBeVisible();
+  await expect(page.locator("main")).toContainText("Dear readers,");
 });

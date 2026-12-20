@@ -139,7 +139,7 @@ export async function Listing({ kind, params }: { kind: ListingKind; params: Lis
   const d = await load(kind, params);
   const m = getMessages(d.locale);
   return (
-    <PageShell locale={d.locale} alternates={d.alternates} sidebar>
+    <PageShell locale={d.locale} alternates={d.alternates}>
       <header className="mb-10">{d.intro}</header>
       {d.press && <PressSection locale={d.locale} label={d.press === "special"} />}
       {d.items.length === 0 ? (

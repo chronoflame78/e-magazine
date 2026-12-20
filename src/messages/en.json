@@ -15,7 +15,21 @@
     "skipToContent": "Skip to content"
   },
   "about": {
-    "heading": "About Khuổi Hoa"
+    "heading": "About Khuổi Hoa",
+    "letter": {
+      "greeting": "Dear readers,",
+      "paragraphs": [
+        "We are pleased to present Khuổi Hoa, a bilingual special edition of the Cao Bằng Department of Culture, Sports and Tourism. This December 2026 issue is devoted to the traditional brocade weaving of the Tày people in Luống Nọi, Cốc Chủ hamlet, Hà Quảng commune, Cao Bằng province.",
+        "In the Tày language, “Khuổi” means stream. The name Khuổi Hoa – the Flower Stream – evokes a stream carrying the flower colours of brocade, rising in the memories of our ancestors, flowing through the generations and into the rhythm of contemporary life. It is also a metaphor for the enduring vitality of our ethnic cultural heritage, and for its power to carry on.",
+        "Over more than 500 years, Luống Nọi brocade weaving has preserved distinctive values of the Tày people’s cultural life, beliefs and sense of beauty. Each piece of brocade brings together folk knowledge, skilled hands, and the thoughts and hopes woven into every line of its motifs.",
+        "Through in-depth articles, photo essays and documentary films, Khuổi Hoa invites readers to discover the craft’s history, its techniques and the language of its motifs, to meet the people who keep it alive, and to follow the journey that brings traditional brocade closer to life today.",
+        "Looking ahead to Vietnam’s participation in the Specialised Expo 2027 in Belgrade, Serbia, this issue sets out to introduce Luống Nọi brocade and to propose it as one of Cao Bằng’s representative cultural products in the Vietnam Pavilion. In doing so, we hope to help show international friends a Vietnam, and a Vietnamese people, rich in identity, dynamic and creative.",
+        "The Editorial Board sincerely thanks the artisans, the local community and the organisations that accompanied us in making this publication. We hope that, page by page, Khuổi Hoa will help readers grow fonder of the heritage colours of Cao Bằng’s mountains and rivers, and join us in carrying this cultural stream on into the future."
+      ],
+      "closing": "Sincerely,",
+      "role": "Editor-in-Chief",
+      "name": "Kim Linh Trà My"
+    }
   },
   "switcher": {
     "label": "Language",

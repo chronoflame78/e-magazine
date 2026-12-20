@@ -28,14 +28,28 @@ export default async function AboutPage({ params }: Props) {
   if (!hasLocale(locale)) notFound();
   const m = getMessages(locale);
   return (
-    <PageShell locale={locale} alternates={alternates} sidebar>
+    <PageShell locale={locale} alternates={alternates}>
       <SectionHeading as="h1" size="lg">
         {m.about.heading}
       </SectionHeading>
       <p className="text-sm font-semibold uppercase tracking-[0.22em] text-accent-dark">
         {m.site.label} · {m.site.tagline}
       </p>
-      <p className="mt-6 text-[17px] leading-[1.8]">{m.site.about}</p>
+      {/* The editor's letter (from the team), then the project line also shown in the footer. */}
+      <div className="mt-8 space-y-5 text-[17px] leading-[1.8]">
+        <p>{m.about.letter.greeting}</p>
+        {m.about.letter.paragraphs.map((p) => (
+          <p key={p.slice(0, 32)}>{p}</p>
+        ))}
+        <p className="pt-2 text-right">
+          {m.about.letter.closing}
+          <br />
+          <span className="font-semibold uppercase tracking-[0.12em]">{m.about.letter.role}</span>
+          <br />
+          <span className="font-bold text-accent">{m.about.letter.name}</span>
+        </p>
+      </div>
+      <p className="mt-10 border-t border-rule pt-6 text-[15px] leading-[1.8] text-muted">{m.site.about}</p>
     </PageShell>
   );
 }

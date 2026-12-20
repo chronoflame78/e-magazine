@@ -10,16 +10,17 @@ const sheet = "mx-auto max-w-[1180px] px-3 sm:px-4";
 const paper = "bg-paper px-4 py-8 shadow-[0_20px_60px_rgb(0_0_0/0.25)] sm:p-10";
 
 /**
- * Header + main + footer. `alternates` feeds the language switcher. With `sidebar`, the
- * content sits in a column beside the featured list (reading-pages R8); `before` spans
+ * Header + main + footer. `alternates` feeds the language switcher; `current` is the path
+ * whose menu item shows as active, when it isn't the page's own (an article: its category). With `sidebar` (home
+ * page only), the content sits in a column beside the featured list (reading-pages R8); `before` spans
  * the full width above both (the home mosaic). `after` (the home bands) goes on a second
  * sheet, below a band where the background photo shows through (R16).
  */
-export function PageShell({ locale, alternates, children, sidebar, before, after }: { locale: Locale; alternates: Alternates; children: ReactNode; sidebar?: boolean; before?: ReactNode; after?: ReactNode }) {
+export function PageShell({ locale, alternates, current, children, sidebar, before, after }: { locale: Locale; alternates: Alternates; current?: string; children: ReactNode; sidebar?: boolean; before?: ReactNode; after?: ReactNode }) {
   const m = getMessages(locale);
   return (
     <>
-      <SiteHeader locale={locale} alternates={alternates} />
+      <SiteHeader locale={locale} alternates={alternates} current={current} />
       <main id="main">
         <div className={`${sheet} mt-8 sm:mt-10`}>
           <div className={paper}>
@@ -30,7 +31,9 @@ export function PageShell({ locale, alternates, children, sidebar, before, after
                 <Sidebar locale={locale} />
               </div>
             ) : (
-              children
+              // Without the featured column (only the home page has it), the content keeps the
+              // width it has beside it, centred: long lines are hard to read.
+              <div className="mx-auto max-w-[784px]">{children}</div>
             )}
           </div>
         </div>

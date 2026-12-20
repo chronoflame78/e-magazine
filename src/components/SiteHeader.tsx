@@ -13,10 +13,18 @@ import { pressItems, pressPage } from "@/lib/press";
  * section opens its panel (subcategories + 3 newest articles) with CSS only.
  * Rendered by each page (not the layout): the language switcher needs the page's URLs.
  */
-export async function SiteHeader({ locale, alternates }: { locale: Locale; alternates: Alternates }) {
+export async function SiteHeader({ locale, alternates, current }: { locale: Locale; alternates: Alternates; current?: string }) {
   const m = getMessages(locale);
   const menu = await getMenu(locale);
   const link = "block px-3 py-3 text-[15px] font-bold uppercase tracking-[0.06em] text-white/95 hover:bg-brocade hover:text-white";
+  // The active item (design R16: white text, gold underline): Home, About, or the section
+  // holding the page (a category, one of its subsections, or an article in either).
+  const here = current ?? alternates[locale];
+  const categoryPath = (slug: string) => `/${locale}/category/${slug}`;
+  const isActive = (path: string, children: { slug: string }[] = []) => here === path || children.some((c) => here === categoryPath(c.slug));
+  const exact = (path: string) => (alternates[locale] === path ? "page" : undefined);
+  const activeBar = "text-white shadow-[inset_0_-3px_0_var(--color-gold-light)]";
+  const activeList = "text-accent";
 
   return (
     <>
@@ -65,18 +73,18 @@ export async function SiteHeader({ locale, alternates }: { locale: Locale; alter
             </summary>
             <ul className="max-h-[calc(100dvh-60px)] space-y-1 overflow-y-auto bg-paper px-4 pb-5 pt-2 shadow-lg">
               <li>
-                <Link href={`/${locale}`} className="block py-2 font-bold uppercase tracking-[0.08em]">
+                <Link href={`/${locale}`} aria-current={exact(`/${locale}`)} className={`block py-2 font-bold uppercase tracking-[0.08em] ${isActive(`/${locale}`) ? activeList : ""}`}>
                   {m.nav.home}
                 </Link>
               </li>
               <li>
-                <Link href={`/${locale}/about`} className="block py-2 font-bold uppercase tracking-[0.08em]">
+                <Link href={`/${locale}/about`} aria-current={exact(`/${locale}/about`)} className={`block py-2 font-bold uppercase tracking-[0.08em] ${isActive(`/${locale}/about`) ? activeList : ""}`}>
                   {m.nav.about}
                 </Link>
               </li>
               {menu.map((c) => (
                 <li key={c.id}>
-                  <Link href={`/${locale}/category/${c.slug}`} className="block py-2 font-bold uppercase tracking-[0.08em]">
+                  <Link href={categoryPath(c.slug)} aria-current={exact(categoryPath(c.slug))} className={`block py-2 font-bold uppercase tracking-[0.08em] ${isActive(categoryPath(c.slug), c.children) ? activeList : ""}`}>
                     {c.name}
                   </Link>
                   {c.children.length > 0 && (
@@ -98,18 +106,18 @@ export async function SiteHeader({ locale, alternates }: { locale: Locale; alter
           {/* Desktop: the bar with a panel per section */}
           <ul className="hidden flex-wrap items-stretch justify-center px-1 md:flex">
             <li>
-              <Link href={`/${locale}`} className={link}>
+              <Link href={`/${locale}`} aria-current={exact(`/${locale}`)} className={`${link} ${isActive(`/${locale}`) ? activeBar : ""}`}>
                 {m.nav.home}
               </Link>
             </li>
             <li>
-              <Link href={`/${locale}/about`} className={link}>
+              <Link href={`/${locale}/about`} aria-current={exact(`/${locale}/about`)} className={`${link} ${isActive(`/${locale}/about`) ? activeBar : ""}`}>
                 {m.nav.about}
               </Link>
             </li>
             {menu.map((c) => (
               <li key={c.id} className="group">
-                <Link href={`/${locale}/category/${c.slug}`} className={`${link} group-hover:bg-brocade group-focus-within:bg-brocade`}>
+                <Link href={categoryPath(c.slug)} aria-current={exact(categoryPath(c.slug))} className={`${link} group-hover:bg-brocade group-focus-within:bg-brocade ${isActive(categoryPath(c.slug), c.children) ? activeBar : ""}`}>
                   {c.name}
                 </Link>
                 {(c.children.length > 0 || c.latest.length > 0) && (

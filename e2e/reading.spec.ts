@@ -116,3 +116,23 @@ test("unknown pages return 404 in both languages", async ({ page }) => {
   await expect(page.getByText("Không tìm thấy trang")).toBeVisible();
   await expect(page.getByText("Page not found")).toBeVisible();
 });
+
+// The menu marks where the reader is (design R16: gold underline): the page itself, or the
+// section holding a subsection or an article.
+test("the menu shows the active section", async ({ page }) => {
+  const bar = page.locator("nav ul.md\\:flex > li > a");
+  const underlined = async () => {
+    const all = await bar.evaluateAll((els) => els.map((a) => [a.textContent?.trim(), getComputedStyle(a).boxShadow]));
+    return all.filter(([, shadow]) => shadow && shadow !== "none").map(([text]) => text);
+  };
+  await page.goto("/vi");
+  await expect(bar.first()).toHaveAttribute("aria-current", "page");
+  expect(await underlined()).toEqual(["Trang chủ"]);
+
+  await page.goto("/vi/category/ngoai-trang-bao"); // a subsection of Special+
+  expect(await underlined()).toEqual(["Mở rộng"]);
+
+  await page.goto("/vi/luong-noi-mien-ky-uc"); // an article in Photography
+  expect(await underlined()).toEqual(["Chùm ảnh"]);
+  await expect(page.locator("nav ul.md\\:flex [aria-current=page]")).toHaveCount(0);
+});

@@ -15,7 +15,21 @@
     "skipToContent": "Bỏ qua đến nội dung"
   },
   "about": {
-    "heading": "Về Khuổi Hoa"
+    "heading": "Về Khuổi Hoa",
+    "letter": {
+      "greeting": "Quý độc giả thân mến,",
+      "paragraphs": [
+        "Chúng tôi trân trọng giới thiệu đến Quý độc giả Khuổi Hoa – ấn phẩm chuyên đề song ngữ của Sở Văn hóa, Thể thao và Du lịch tỉnh Cao Bằng, số tháng 12/2026, với chủ đề nghề dệt thổ cẩm truyền thống của đồng bào dân tộc Tày tại Luống Nọi, xóm Cốc Chủ, xã Hà Quảng, tỉnh Cao Bằng.",
+        "Trong tiếng Tày, “Khuổi” có nghĩa là suối. Tên gọi Khuổi Hoa – Suối Hoa – gợi hình ảnh một dòng suối mang theo những sắc hoa thổ cẩm, bắt nguồn từ miền ký ức của cha ông, chảy qua bao thế hệ và hòa mình vào nhịp sống đương đại. Đó cũng là hình ảnh ẩn dụ cho sức sống bền bỉ và khả năng tiếp nối của di sản văn hóa dân tộc.",
+        "Trải qua hơn 500 năm lịch sử, nghề dệt thổ cẩm Luống Nọi đã lưu giữ những giá trị đặc sắc trong đời sống văn hóa, tín ngưỡng và tư duy thẩm mỹ của người Tày. Mỗi tấm thổ cẩm là sự kết tinh của tri thức dân gian, đôi bàn tay tài hoa cùng những tâm tư, ước vọng được gửi gắm qua từng đường nét hoa văn.",
+        "Thông qua các bài viết chuyên sâu, những bộ ảnh và thước phim tư liệu, Khuổi Hoa đưa độc giả khám phá lịch sử hình thành, kỹ thuật chế tác, ngôn ngữ hoa văn, gặp gỡ những con người gìn giữ nghề và tìm hiểu hành trình đưa thổ cẩm truyền thống đến gần hơn với đời sống đương đại.",
+        "Hướng tới sự tham gia của Việt Nam tại Triển lãm chuyên đề quốc tế Expo 2027 Belgrade, Serbia, số tạp chí này được thực hiện nhằm giới thiệu và đề xuất lựa chọn thổ cẩm Luống Nọi là một trong những sản phẩm văn hóa tiêu biểu của Cao Bằng tại Không gian trưng bày Việt Nam. Qua đó, chúng tôi mong muốn góp phần quảng bá hình ảnh đất nước, con người Việt Nam giàu bản sắc, năng động và sáng tạo đến với bạn bè quốc tế.",
+        "Ban Biên tập xin chân thành cảm ơn các nghệ nhân, cộng đồng địa phương và các đơn vị đã đồng hành trong quá trình thực hiện ấn phẩm. Hy vọng rằng, qua từng trang Khuổi Hoa, Quý độc giả sẽ thêm yêu những sắc màu di sản nơi miền non nước Cao Bằng và cùng chúng tôi nối dài dòng chảy văn hóa ấy đến mai sau."
+      ],
+      "closing": "Trân trọng",
+      "role": "Tổng biên tập",
+      "name": "Kim Linh Trà My"
+    }
   },
   "switcher": {
     "label": "Ngôn ngữ",

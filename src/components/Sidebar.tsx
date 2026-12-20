@@ -2,7 +2,7 @@ import { getMessages, type Locale } from "@/lib/i18n";
 import { getSidebar } from "@/lib/queries";
 import { MiniCard } from "./ArticleCard";
 
-/** Right-hand column on home, article and listing pages: featured articles (R8, R15). */
+/** Right-hand column on the home page: featured articles (R8, R15). Other pages don't show it, as the editors asked. */
 export async function Sidebar({ locale }: { locale: Locale }) {
   const m = getMessages(locale);
   const items = await getSidebar(locale);
