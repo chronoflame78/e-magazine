@@ -95,6 +95,21 @@ export const pressItems: PressItem[] = [
     },
   },
   {
+    // Republished from the Ngày Nay article above, under its own title and introduction.
+    url: "https://unesco-cep.org.vn/tho-cam-luong-noi-doi-moi-de-di-san-song-cung-thoi-dai/",
+    outlet: "UNESCO-CEP",
+    publishedAt: "2026-11-24T14:48:00+07:00",
+    image: "/press/ngaynay.webp", // the same cover photo
+    vi: {
+      title: "Thổ cẩm Luống Nọi: Đổi mới để di sản sống cùng thời đại",
+      excerpt: "Làng nghề dệt thổ cẩm Luống Nọi, thuộc xóm Cốc Chủ (xã Hà Quảng, tỉnh Cao Bằng), là nơi lưu giữ nghề dệt thủ công truyền thống lâu đời của người Tày. Được ghi danh là Di sản văn hóa phi vật thể quốc gia và nằm trong vùng Công viên địa chất toàn cầu UNESCO Non nước Cao Bằng, nghề dệt thổ cẩm nơi đây đang có thêm cơ hội phát huy giá trị thông qua việc kết hợp chất liệu truyền thống với các sản phẩm mang ngôn ngữ thiết kế đương đại, qua đó tiếp cận gần hơn với công chúng trẻ.",
+    },
+    en: {
+      title: "Luống Nọi Brocade: Innovating So Heritage Lives with the Times",
+      excerpt: "The Luống Nọi brocade weaving village in Cốc Chủ hamlet, Hà Quảng commune, Cao Bằng province, preserves a long-standing handweaving tradition of the Tày people. Recognised as National Intangible Cultural Heritage and set within the Non nước Cao Bằng UNESCO Global Geopark, the craft is finding new opportunities by combining traditional materials with products in a contemporary design language, bringing it closer to young audiences.",
+    },
+  },
+  {
     url: "https://kinhtemoitruong.vn/tho-cam-tay-luong-noi-va-bai-toan-sinh-ke-giua-thi-truong-hien-dai-120174.html",
     outlet: "Kinh tế Môi trường",
     publishedAt: "2026-11-23T19:26:52+07:00",
