@@ -99,7 +99,7 @@ export const pressItems: PressItem[] = [
     url: "https://unesco-cep.org.vn/tho-cam-luong-noi-doi-moi-de-di-san-song-cung-thoi-dai/",
     outlet: "UNESCO-CEP",
     publishedAt: "2026-11-24T14:48:00+07:00",
-    image: "/press/ngaynay.webp", // the same cover photo
+    image: "/press/unesco-cep.webp", // a photo from the article: its cover is the same as Ngày Nay’s
     vi: {
       title: "Thổ cẩm Luống Nọi: Đổi mới để di sản sống cùng thời đại",
       excerpt: "Làng nghề dệt thổ cẩm Luống Nọi, thuộc xóm Cốc Chủ (xã Hà Quảng, tỉnh Cao Bằng), là nơi lưu giữ nghề dệt thủ công truyền thống lâu đời của người Tày. Được ghi danh là Di sản văn hóa phi vật thể quốc gia và nằm trong vùng Công viên địa chất toàn cầu UNESCO Non nước Cao Bằng, nghề dệt thổ cẩm nơi đây đang có thêm cơ hội phát huy giá trị thông qua việc kết hợp chất liệu truyền thống với các sản phẩm mang ngôn ngữ thiết kế đương đại, qua đó tiếp cận gần hơn với công chúng trẻ.",
