@@ -50,8 +50,22 @@ export type PressItem = {
   en: { title: string; excerpt: string };
 };
 
-/** Newest first. Add Petro Times here once it is published. */
+/** Newest first. */
 export const pressItems: PressItem[] = [
+  {
+    url: "https://petrotimes.vn/net-doc-dao-trong-hoa-van-tho-cam-luong-noi-749864.html",
+    outlet: "Petrotimes",
+    publishedAt: "2026-12-24T20:00:50+07:00",
+    image: "/press/petrotimes.webp", // the article’s first photo: its cover is the same as Sóng Trẻ’s
+    vi: {
+      title: "Nét độc đáo trong hoa văn thổ cẩm Luống Nọi",
+      excerpt: "Trên những tấm thổ cẩm của người Tày ở xóm Cốc Chủ (trước đây là xóm Luống Nọi), xã Hà Quảng, tỉnh Cao Bằng, mỗi hoa văn không chỉ để làm đẹp mà còn là một “mã ký hiệu” gắn chặt với phong tục và đời sống tinh thần bản địa. Khi chất liệu truyền thống ngày càng được quan tâm trong nghiên cứu và thiết kế đương đại, việc tìm hiểu đúng ý nghĩa của từng họa tiết trở thành yêu cầu quan trọng để gìn giữ giá trị văn hóa vốn có.",
+    },
+    en: {
+      title: "The Distinctive Motifs of Luống Nọi Brocade",
+      excerpt: "On the brocade of the Tày people in Cốc Chủ hamlet (formerly Luống Nọi hamlet), Hà Quảng commune, Cao Bằng province, each motif is not only decorative but also a “code” closely bound to local customs and spiritual life. As traditional materials draw growing interest in contemporary research and design, understanding the true meaning of each motif has become essential to preserving its cultural value.",
+    },
+  },
   {
     url: "https://www.giaitrivanhoa.vn/2026/12/tram-nam-det-nen-mot-nep-lang.html",
     outlet: "Giải trí Văn hóa",

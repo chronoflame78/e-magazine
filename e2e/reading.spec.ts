@@ -80,7 +80,7 @@ test("Special+ shows press cards that open the outlet's page in a new tab", asyn
     await page.goto(path);
     await expect(page.getByRole("heading", { name: title })).toBeVisible();
     const cards = page.getByTestId("press-card").locator("a");
-    await expect(cards).toHaveCount(5);
+    await expect(cards).toHaveCount(6);
     for (const link of await cards.all()) {
       await expect(link).toHaveAttribute("href", /^https:\/\//);
       await expect(link).toHaveAttribute("target", "_blank");
